@@ -36,26 +36,34 @@ public class DecorationStudio : MonoBehaviour
     private readonly Dictionary<string,Image> placed=new Dictionary<string,Image>();
     private RoomLayout draft;
     private string selected,savedBackground,browsed;
+    public string BrowsedBackground {get;private set;}
+    public void UseBrowsedBackground() {if(!string.IsNullOrEmpty(BrowsedBackground))SelectBackground(BrowsedBackground);}
+    public void PrepareApprovedCards()
+    {
+        Trim(ref shopCards);Trim(ref inventoryCards);
+    }
+    private static void Trim(ref DecorationCard[] cards)
+    {if(cards==null || cards.Length<=4)return;for(int i=4;i<cards.Length;i++)cards[i].preview.transform.parent.gameObject.SetActive(false);System.Array.Resize(ref cards,4);}
     private DecorationSlot selectedSlot=DecorationSlot.Plants;
     private int inventoryPage,shopPage,backgroundPage;
     private bool returnToShop,dirty;
     public bool IsOpen => panel && panel.activeSelf;
     public RoomLayout Draft => draft;
     public DecorationSlot ActiveSlot => selectedSlot;
-    public int ShopPageCount {get {BuildShopList();return Mathf.Max(1,Mathf.CeilToInt(shopItems.Count/6f));}}
+    public int ShopPageCount {get {BuildShopList();return Mathf.Max(1,Mathf.CeilToInt(shopItems.Count/(float)shopCards.Length));}}
     private void Awake()
     {
-        CafePanelStyle.Studio(panel.transform);
+        PrepareApprovedCards();CafePanelStyle.Studio(panel.transform);
         panel.transform.Find("StudioEquip").GetComponent<Button>().onClick.AddListener(EquipBrowsed);
         var sample=room.transform.Find("StudioSceneSample");if(sample)sample.gameObject.SetActive(false);
-        for(int i=0;i<shopCards.Length;i++) {int slot=i;shopCards[i].button.onClick.AddListener(()=>Preview(shopPage*6+slot));}
-        for(int i=0;i<inventoryCards.Length;i++) {int slot=i;inventoryCards[i].button.onClick.AddListener(()=>BrowseOwned(inventoryPage*6+slot));}
+        for(int i=0;i<shopCards.Length;i++) {int slot=i;shopCards[i].button.onClick.AddListener(()=>Preview(shopPage*shopCards.Length+slot));}
+        for(int i=0;i<inventoryCards.Length;i++) {int slot=i;inventoryCards[i].button.onClick.AddListener(()=>BrowseOwned(inventoryPage*inventoryCards.Length+slot));}
         for(int i=0;i<slotButtons.Length;i++) {int slot=i+1;slotButtons[i].onClick.AddListener(()=>SelectSlot(slot));}
         for(int i=0;i<backgroundCards.Length;i++) {int slot=i;backgroundCards[i].button.onClick.AddListener(()=>ChooseBackground(backgroundPage*backgroundCards.Length+slot));DecorationPreview.BindThumbnail(backgroundCards[i].preview,()=>PreviewBackground(slot));}
         EconomyStore.InventoryChanged+=RefreshInventory;
     }
     public void ShowShopPage(int page) {shopPage=page;RefreshShop();}
-    public void FocusShopItem(string id) {BuildShopList();int index=shopItems.FindIndex(i=>i.id==id);if(index>=0) shop.ShowAccessoryPage(index/6);}
+    public void FocusShopItem(string id) {BuildShopList();int index=shopItems.FindIndex(i=>i.id==id);if(index>=0) shop.ShowAccessoryPage(index/shopCards.Length);}
     private void BuildShopList()
     {
         shopItems.Clear();foreach(var item in EconomyStore.Config.decorations) if(item!=null && item.sprite) shopItems.Add(item);
@@ -73,7 +81,7 @@ public class DecorationStudio : MonoBehaviour
         BuildShopList();var items=shopItems;
         for(int i=0;i<shopCards.Length;i++)
         {
-            int index=page*6+i;var card=shopCards[i];card.preview.transform.parent.gameObject.SetActive(index<items.Count);
+            int index=page*shopCards.Length+i;var card=shopCards[i];card.preview.transform.parent.gameObject.SetActive(index<items.Count);
             if(index>=items.Count) continue;
             var item=items[index];bool has=inventory.ownedDecorations.Contains(item.id);
             card.preview.sprite=item.sprite;card.title.text=item.displayName;
@@ -107,6 +115,7 @@ public class DecorationStudio : MonoBehaviour
     public void Save()
     {
         if(!IsOpen || draft==null || !EconomyStore.SaveDecorationRooms(draft.backgroundId,drafts.Values)) return;
+        CafeSound.Play(CafeSoundCue.Equip);
         dirty=false;savedBackground=draft.backgroundId;status.text="Saved! Your background and decorations are updated everywhere.";RefreshSelection();
     }
     private void ShowRoom()
@@ -116,7 +125,7 @@ public class DecorationStudio : MonoBehaviour
     public void OpenBackgrounds()
     {
         if(!IsOpen || !backgroundPanel) return;
-        backgroundPage=0;backgroundPanel.SetActive(true);backgroundPanel.transform.SetAsLastSibling();RefreshBackgrounds();
+        backgroundPage=0;BrowsedBackground=draft.backgroundId;backgroundPanel.SetActive(true);backgroundPanel.transform.SetAsLastSibling();RefreshBackgrounds();
     }
     public void CloseBackgrounds() {if(backgroundPanel) backgroundPanel.SetActive(false);}
     public void PreviousBackground() {backgroundPage--;RefreshBackgrounds();}
@@ -130,15 +139,16 @@ public class DecorationStudio : MonoBehaviour
         for(int i=0;i<backgroundCards.Length;i++)
         {
             var card=backgroundCards[i];int index=backgroundPage*backgroundCards.Length+i;card.preview.transform.parent.gameObject.SetActive(index<ownedRooms.Count);
-            if(index>=ownedRooms.Count) continue;var item=ownedRooms[index];bool chosen=item.id==draft.backgroundId;
+            if(index>=ownedRooms.Count) continue;var item=ownedRooms[index];bool chosen=item.id==BrowsedBackground;
             card.preview.sprite=item.baseSprite ? item.baseSprite : item.sprite;card.title.text=item.displayName;
             card.detail.text=chosen ? "CURRENT PREVIEW" : item.id==inventory.selectedBackground ? "EQUIPPED" : "OWNED";
             card.action.text=chosen ? "SELECTED" : "CHOOSE";card.button.interactable=!chosen;
         }
         backgroundPageLabel.text=ownedRooms.Count+" OWNED  /  "+(backgroundPage+1)+" OF "+pages;
         backgroundPrevious.interactable=backgroundPage>0;backgroundNext.interactable=backgroundPage<pages-1;
+        ApprovedCafeUI.BackgroundChooser(this);
     }
-    private void ChooseBackground(int index) {if(index>=0 && index<ownedRooms.Count) SelectBackground(ownedRooms[index].id);}
+    private void ChooseBackground(int index) {if(index>=0 && index<ownedRooms.Count){BrowsedBackground=ownedRooms[index].id;RefreshBackgrounds();}}
     private void PreviewBackground(int slot)
     {
         int index=backgroundPage*backgroundCards.Length+slot;
@@ -158,27 +168,29 @@ public class DecorationStudio : MonoBehaviour
         var inventory=EconomyStore.Inventory;coins.text=inventory.coins+" COIN";owned.Clear();
         foreach(var item in EconomyStore.Config.decorations)
             if(item.slot==selectedSlot && inventory.ownedDecorations.Contains(item.id)) owned.Add(item);
-        int pages=Mathf.Max(1,Mathf.CeilToInt(owned.Count/6f));inventoryPage=Mathf.Clamp(inventoryPage,0,pages-1);
+        int pages=Mathf.Max(1,Mathf.CeilToInt(owned.Count/(float)inventoryCards.Length));inventoryPage=Mathf.Clamp(inventoryPage,0,pages-1);
         for(int i=0;i<inventoryCards.Length;i++)
         {
-            int index=inventoryPage*6+i;var card=inventoryCards[i];card.preview.transform.parent.gameObject.SetActive(index<owned.Count);
+            int index=inventoryPage*inventoryCards.Length+i;var card=inventoryCards[i];card.preview.transform.parent.gameObject.SetActive(index<owned.Count);
             if(index>=owned.Count) continue;
             var item=owned[index];bool isPlaced=draft.items.Exists(p=>p.itemId==item.id);
             card.preview.sprite=item.sprite;card.preview.enabled=item.sprite;card.title.text=item.displayName;card.detail.text=item.sprite ? item.skin+(isPlaced ? " / EQUIPPED" : "") : "DISPLAY COMING SOON";
             card.action.text=!item.sprite ? "COLLECTED" : isPlaced ? "REMOVE" : "EQUIP";card.button.interactable=item.sprite;
+            var frame=card.preview.transform.parent.Find("ApprovedInventoryCard");if(frame)RewardFrameArt.Apply(frame.GetComponent<Image>(),isPlaced?"Ready":"Common");
+            var marker=UnifiedCafeLayouts.Label(card.preview.transform.parent,"ApprovedEquipped",isPlaced?"EQUIPPED":"",10,2,178,22,13,true);marker.gameObject.SetActive(isPlaced);
         }
         pageLabel.text=DecorationSlots.Label(selectedSlot)+" / "+owned.Count+" OWNED / "+(inventoryPage+1)+" OF "+pages;
         if(owned.Count==0) status.text="No owned items for this area. Visit ACCESSORIES in Shop.";
         previous.gameObject.SetActive(pages>1);next.gameObject.SetActive(pages>1);
         previous.interactable=inventoryPage>0;next.interactable=inventoryPage<pages-1;
-        var list=panel.transform.Find("StudioOwnedList/Items") as RectTransform;if(list)list.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,Mathf.Max(187.2f,Mathf.Min(6,owned.Count-inventoryPage*6)*84));
+        var list=panel.transform.Find("StudioOwnedList/Items") as RectTransform;if(list)list.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,427.2f);
         if(!owned.Exists(i=>i.id==browsed))browsed=owned.Exists(i=>i.id==selected)?selected:owned.Count>0?owned[0].id:null;
         RefreshSelection();
     }
     public void Previous() {inventoryPage--;RefreshInventory();}
     public void Next() {inventoryPage++;RefreshInventory();}
     public void BrowseOwned(int index)
-    {if(index<0 || index>=owned.Count)return;browsed=owned[index].id;RefreshSelection();}
+    {if(index<0 || index>=owned.Count)return;browsed=owned[index].id;EquipBrowsed();}
     public void EquipBrowsed()
     {if(string.IsNullOrEmpty(browsed))return;if(draft.items.Exists(p=>p.itemId==browsed)){selected=browsed;Remove();}else Place(browsed);}
     public void Place(string id)
@@ -246,10 +258,10 @@ public class DecorationStudio : MonoBehaviour
     }
     public void PrepareStudioSceneView()
     {
-        UnifiedCafeLayouts.Studio(this);var bg=EconomyStore.FindBackground("cafe");room.sprite=bg.baseSprite?bg.baseSprite:bg.sprite;roomName.text=bg.displayName;
+        PrepareApprovedCards();UnifiedCafeLayouts.Studio(this);var bg=EconomyStore.FindBackground("cafe");room.sprite=bg.baseSprite?bg.baseSprite:bg.sprite;roomName.text=bg.displayName;
         var sample=EconomyStore.FindDecoration("moonlight_moonflowerplant");
         for(int i=0;i<inventoryCards.Length;i++){var c=inventoryCards[i];c.preview.transform.parent.gameObject.SetActive(i==0);if(i==0){c.preview.sprite=sample.sprite;c.title.text=sample.displayName;c.detail.text=sample.skin+" collection";}}
-        var list=(RectTransform)panel.transform.Find("StudioOwnedList/Items");list.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,187.2f);
+        var list=(RectTransform)panel.transform.Find("StudioOwnedList/Items");list.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,427.2f);
         pageLabel.text="PLANTS / 1 OWNED";selection.text="PLANTS AREA";status.text="Choose an area, preview an item, then save your room.";
         UnifiedCafeLayouts.StudioItem(this,sample,false);previous.gameObject.SetActive(false);next.gameObject.SetActive(false);
         var old=room.transform.Find("StudioSceneSample");var image=old?old.GetComponent<Image>():new GameObject("StudioSceneSample",typeof(RectTransform),typeof(CanvasRenderer),typeof(Image)).GetComponent<Image>();image.transform.SetParent(room.transform,false);image.sprite=sample.sprite;image.preserveAspect=true;image.raycastTarget=false;image.gameObject.SetActive(true);

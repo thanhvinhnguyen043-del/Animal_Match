@@ -41,6 +41,8 @@ public sealed class ProgressUI : MonoBehaviour
     public bool IsOpen=>panel && panel.activeSelf;
     private void Start()
     {
+        if(!GetComponent<UIButtonSoundCoverage>()) gameObject.AddComponent<UIButtonSoundCoverage>();
+        CafeUIDetailArt.Notifications(transform);
         PrepareAchievementIcons();
         CafeFrameLayouts.Achievements(this);
         var sceneLayout=GetComponent<SceneUILayout>();
@@ -111,7 +113,7 @@ public sealed class ProgressUI : MonoBehaviour
         {
             var card=cards[index];int row=index;card.root.SetActive(row<visible.Count);card.id=null;if(row>=visible.Count) continue;
             var item=visible[row];card.id=item.id;int value=AchievementCatalog.Value(item.metric,inventory);bool claimed=career.claimedAchievements.Contains(item.id),complete=value>=item.target;
-            card.icon.sprite=achievementIcons[item.metric];card.icon.enabled=card.icon.sprite;
+            card.icon.sprite=item.metric==AchievementMetric.Stars ? Resources.Load<Sprite>("CoffeeMedals/Gold") : achievementIcons[item.metric];card.icon.enabled=card.icon.sprite;
             card.title.text=item.title;card.description.text=item.description;card.reward.text=RewardText(item.reward);
             // Rewards share the unified achievement list surface.
             card.progress.text=Mathf.Min(value,item.target).ToString("N0")+" / "+item.target.ToString("N0");
@@ -122,6 +124,7 @@ public sealed class ProgressUI : MonoBehaviour
         milestoneButton.interactable=chestReady;
         milestoneLabel.text=nextChest==null ? "ALL CHESTS CLAIMED" : chestReady ? "CLAIM BONUS CHEST" : "BONUS CHEST AT "+nextChest.target;
         milestoneProgress.text=nextChest==null ? "All milestones completed!" : career.claimedAchievements.Count+" / "+nextChest.target+" CLAIMED  |  "+RewardText(nextChest.reward)+(nextChest.target==10 ? " + DREAMY NIGHTCAP" : "");
+        UnifiedCafeLayouts.Achievements(this);
     }
     public Image PrepareSceneView()
     {
@@ -136,7 +139,7 @@ public sealed class ProgressUI : MonoBehaviour
         {
             var item=AchievementCatalog.All[i];var card=cards[i];
             card.title.text=item.title;card.description.text=item.description;card.reward.text=RewardText(item.reward);
-            card.icon.sprite=achievementIcons[item.metric];card.progress.text="0 / "+item.target;
+            card.icon.sprite=item.metric==AchievementMetric.Stars ? Resources.Load<Sprite>("CoffeeMedals/Gold") : achievementIcons[item.metric];card.progress.text="0 / "+item.target;
             card.action.text="IN PROGRESS";card.button.interactable=false;
         }
         CafeFrameLayouts.SizeAchievementList(this,AchievementCatalog.All.Count);
@@ -231,12 +234,12 @@ public sealed class ProgressUI : MonoBehaviour
     {
         if(!IsOpen || game.State!=GameState.Achievements || index<0 || index>=cards.Length) return;
         string id=cards[index].id;
-        if(CareerStore.Claim(id,out var reward)) {notice.text="REWARD CLAIMED!  "+RewardText(reward);Refresh();}
+        if(CareerStore.Claim(id,out var reward)) {CafeSound.Play(CafeSoundCue.RewardClaim);notice.text="REWARD CLAIMED!  "+RewardText(reward);Refresh();}
     }
     public void ClaimMilestone()
     {
         if(!IsOpen || game.State!=GameState.Achievements) return;
-        if(CareerStore.ClaimMilestone(out var reward)) {notice.text="BONUS CHEST!  "+RewardText(reward);Refresh();}
+        if(CareerStore.ClaimMilestone(out var reward)) {CafeSound.Play(CafeSoundCue.RewardClaim);notice.text="BONUS CHEST!  "+RewardText(reward);Refresh();}
     }
     private void OnLevelStarted() {displayedSecond=-1;goalsDirty=false;starProgress=targetStarProgress=0;goalStars.SetStars(0);resultNotice.text="";RefreshGoals();}
     private void OnMatch(int points,float bonus,Vector2 position) {goalsDirty=true;}

@@ -68,7 +68,7 @@ public class DailyRewardUI : MonoBehaviour
     public void Claim()
     {
         if(!IsOpen || !game || game.State!=GameState.DailyRewards) return;
-        EconomyStore.TryClaimDailyReward(out _,out var message);Refresh();notice.text=message;
+        if(EconomyStore.TryClaimDailyReward(out _,out var message)) CafeSound.Play(CafeSoundCue.RewardClaim);Refresh();notice.text=message;
         if(EventSystem.current && !claimButton.interactable) EventSystem.current.SetSelectedGameObject(closeButton.gameObject);
     }
     private void OnStateChanged(GameState state)
@@ -86,6 +86,7 @@ public class DailyRewardUI : MonoBehaviour
         progress.text=state.collected+" / 7 COLLECTED";
         for(int i=0;i<progressDots.Length;i++) progressDots[i].color=i<state.collected ? new Color(.49f,.71f,.31f) : new Color(.89f,.8f,.65f);
         claimButton.interactable=state.canClaim;claimLabel.text=state.canClaim ? "CLAIM REWARD" : "COLLECTED TODAY";RefreshReminder();
+        ApprovedCafeUI.Daily(this);
     }
     private void RefreshCard(DailyRewardCard card,int index,DailyRewardStatus state)
     {

@@ -22,19 +22,8 @@ public sealed class StarGoalTutorialUI : MonoBehaviour
     }
     private void Build()
     {
-        panel=Instantiate(mechanic.panel,mechanic.panel.transform.parent);panel.name="StarGoalTutorial";panel.SetActive(false);
-        var popup=panel.transform.Find("Popup");
-        foreach(Transform child in popup) if(child.name!="Panel" && child.name!="Header") child.gameObject.SetActive(false);
-        Label(popup,"Title","COFFEE MEDAL GOALS",370,70,540,80,42,true);
-        Label(popup,"Level","LEVEL "+(progress.grid.levelIndex+1),400,210,480,48,30,false);
-        var stars=new GameObject("Stars",typeof(RectTransform),typeof(CanvasRenderer),typeof(StarRatingGraphic)).GetComponent<StarRatingGraphic>();stars.transform.SetParent(popup,false);
-        GameplayHudStyle.Place(stars.rectTransform,440,265,400,95);stars.SetStars(3);
-        description=Label(popup,"Goals","",210,370,860,290,30,false);
-        Label(popup,"Paused","Timer paused. Open ? to check these goals again.",210,665,860,42,24,false);
-        var original=popup.Find("GotItButton").GetComponent<Image>();
-        var button=new GameObject("Continue",typeof(RectTransform),typeof(CanvasRenderer),typeof(Image),typeof(Button));button.transform.SetParent(popup,false);
-        GameplayHudStyle.Place(button.GetComponent<RectTransform>(),410,735,460,145);button.GetComponent<Image>().sprite=original.sprite;button.GetComponent<Button>().onClick.AddListener(Dismiss);
-        Label(button.transform,"Label","LET'S PLAY!",20,35,420,70,38,true);
+        panel=ReviewedMechanicUI.Goals(progress);
+        panel.transform.Find("ReviewedPage/Continue").GetComponent<Button>().onClick.AddListener(Dismiss);
         PrepareSceneView().onClick.AddListener(Open);
     }
     public Button PrepareSceneView()
@@ -81,8 +70,7 @@ public sealed class StarGoalTutorialUI : MonoBehaviour
             case StarGoal.WaterAndStone:goal="Break all water and stone covers";break;
             default:goal="Reach combo x"+challenge.comboTarget;break;
         }
-        panel.transform.Find("Popup/Level").GetComponent<TextMeshProUGUI>().text="LEVEL "+(progress.grid.levelIndex+1);
-        description.text="BRONZE  -  Clear the board\n\nSILVER  -  Finish with at least "+ProgressUI.Clock(game.TimeLimit*challenge.timeRemainingFraction)+" left\n\nGOLD  -  Meet the time goal AND\n"+goal+" within "+challenge.turnLimit+" turns";
+        ReviewedMechanicUI.UpdateGoals(panel,game,progress.grid.levelIndex+1);
         previousScale=Time.timeScale;game.Pause();Time.timeScale=0;panel.SetActive(true);panel.transform.SetAsLastSibling();
     }
     public void Dismiss() {if(!IsOpen) return;Hide();if(game.State==GameState.Paused) game.Resume();}

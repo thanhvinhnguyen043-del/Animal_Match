@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 [DefaultExecutionOrder(300)]
-public sealed class ActivityUI : MonoBehaviour
+public sealed partial class ActivityUI : MonoBehaviour
 {
     private ProgressUI progress;
     private DailyRewardUI daily;
@@ -63,7 +63,7 @@ public sealed class ActivityUI : MonoBehaviour
         b.targetGraphic=image;b.onClick.RemoveAllListeners();b.onClick.AddListener(action);b.interactable=enabled;
         var colors=b.colors;colors.disabledColor=new Color(.62f,.6f,.54f);b.colors=colors;
         var sound=node.GetComponent<UIButtonClickSound>() ?? node.AddComponent<UIButtonClickSound>();
-        sound.clickSound=progress.grid.sfxClick;
+        sound.clickSound=progress.grid.sfxClick;sound.Bind();
         var label=Text(image.transform,"Label",caption,8,3,w-16,40,21,true);label.color=Color.white;
         image.pixelsPerUnitMultiplier=image.sprite ? image.sprite.rect.height/((RectTransform)node.transform).rect.height : 1;
         return b;
@@ -138,7 +138,7 @@ public sealed class ActivityUI : MonoBehaviour
         ActivityStore.Touch(sample,DateTime.Today);
         tab=0;
         RenderContent(sample);
-        LayoutMilestones(body.transform.Find("MilestoneRewards"));
+        ReviewedLayout(sample);
         timer.text="RESETS DAILY";
         panel.SetActive(false);
     }
@@ -199,7 +199,7 @@ public sealed class ActivityUI : MonoBehaviour
         {
             body.SetActive(false);
             body.name="RetiredContent";
-            Destroy(body);
+            if(Application.isPlaying)Destroy(body);else DestroyImmediate(body);
         }
         if (dailyContent) dailyContent.SetActive(tab == 0);
         body=Rect(page,tab == 0 ? "DailyContent" : "Content",0,0,1600,900).gameObject;
@@ -214,6 +214,7 @@ public sealed class ActivityUI : MonoBehaviour
             tabs[i].interactable=i!=tab;
         }
         if(tab==3) BuildGifts(inventory);else BuildTasks(inventory);
+        ReviewedLayout(inventory);
     }
 
     private void Row(ActivityTask task,int index,PlayerInventory p,int group,float y)
@@ -224,7 +225,7 @@ public sealed class ActivityUI : MonoBehaviour
         int value=Mathf.Min(task.target,ActivityStore.Value(p,group,task));Text(row,"Progress",value+" / "+task.target,112,43,530,26,18);
         Bar(row,112,82,555,value/(float)task.target);Art(row,"Coins",693,6,60,55);Text(row,"Reward","+"+task.reward.coins,681,60,85,25,19,true);Text(row,"Points","+"+task.points+" PTS",674,86,105,20,15,true);
         string caption=claimed ? "COLLECTED" : can ? "CLAIM" : group==2 && (!ActivityStore.WelcomeActive(p) || task.day>ActivityStore.WelcomeDay(p)) ? "LOCKED" : "GO";
-        Button(row,caption,781,34,195,()=>{if(can) {bool success=ActivityStore.Claim(group,task.id,task.day);notice.text=success ? "REWARD CLAIMED!  +"+task.reward.coins+" COINS" : "This reward is not ready.";Refresh();}else Go(task.metric);},can,!claimed && caption!="LOCKED","TaskAction");
+        Button(row,caption,781,34,195,()=>{if(can) {bool success=ActivityStore.Claim(group,task.id,task.day);if(success) CafeSound.Play(CafeSoundCue.RewardClaim);notice.text=success ? "REWARD CLAIMED!  +"+task.reward.coins+" COINS" : "This reward is not ready.";Refresh();}else Go(task.metric);},can,!claimed && caption!="LOCKED","TaskAction");
     }
     private void BuildTasks(PlayerInventory p)
     {
@@ -255,7 +256,7 @@ public sealed class ActivityUI : MonoBehaviour
             var details=Text(side,"RewardDetails"+i,(fashion!=null ? "+ "+(fashion=="Beret" ? "BERET" : "SAILOR CAP")+"\n" : tab==2 && i==2 ? "+ BUNNY\n" : "")+Reward(ActivityStore.MilestoneReward(tab,i)),23+i*99,338,88,48,12,true);details.alignment=TextAlignmentOptions.Top;
             string action = collected ? "GOT IT" : ready ? "CLAIM" : milestones[i]+" PTS";
             bool hasSavedAction = side.Find("MilestoneAction"+i);
-            var claim=Button(side,action,24+i*99,391,86,()=>{ActivityStore.ClaimMilestone(tab,index);Refresh();},ready,ready,"MilestoneAction"+i);
+            var claim=Button(side,action,24+i*99,391,86,()=>{if(ActivityStore.ClaimMilestone(tab,index)) CafeSound.Play(CafeSoundCue.RewardClaim);Refresh();},ready,ready,"MilestoneAction"+i);
             if (!hasSavedAction) SizeMilestoneAction(claim);
         }
     }
@@ -311,7 +312,7 @@ public sealed class ActivityUI : MonoBehaviour
         gift.GetComponent<Image>().enabled=false;
         RewardFrameArt.Create(gift,"GiftFramePNG","Milestone",0,0,420,508).transform.SetAsFirstSibling();
         Text(gift,"Title","A GIFT FROM THE CAFE",35,95,350,34,22,true);Art(gift,"Chest",110,150,200,150);Text(gift,"Amount","50 COINS",20,310,380,50,34,true);
-        bool claimed=p.activities.daily.claimed.Contains("freegift");Button(gift,claimed ? "COLLECTED TODAY" : "CLAIM FREE GIFT",78,443,264,()=>{ActivityStore.ClaimGift();Refresh();},!claimed,!claimed);
+        bool claimed=p.activities.daily.claimed.Contains("freegift");Button(gift,claimed ? "COLLECTED TODAY" : "CLAIM FREE GIFT",78,443,264,()=>{if(ActivityStore.ClaimGift()) CafeSound.Play(CafeSoundCue.RewardClaim);Refresh();},!claimed,!claimed);
         var tasks=ActivityStore.Tasks(0);
         for(int i=1;i<tasks.Count;i++)
         {
@@ -320,7 +321,7 @@ public sealed class ActivityUI : MonoBehaviour
             Art(row,task.icon,16,23,95,95);Text(row,"Title",task.title,132,10,515,40,25);
             int value=Mathf.Min(task.target,ActivityStore.Value(p,0,task));Text(row,"Progress",value+" / "+task.target+"   |   +"+task.reward.coins+" COINS",132,55,515,30,19);Bar(row,132,106,450,value/(float)task.target);
             bool got=p.activities.daily.claimed.Contains(task.id),ready=ActivityStore.CanClaim(p,0,task);
-            Button(row,got ? "COLLECTED" : ready ? "CLAIM" : "GO",674,53,210,()=>{if(ready) {ActivityStore.Claim(0,task.id);Refresh();}else Go(task.metric);},ready,!got);
+            Button(row,got ? "COLLECTED" : ready ? "CLAIM" : "GO",674,53,210,()=>{if(ready) {if(ActivityStore.Claim(0,task.id)) CafeSound.Play(CafeSoundCue.RewardClaim);Refresh();}else Go(task.metric);},ready,!got);
         }
     }
     private void Go(int metric)

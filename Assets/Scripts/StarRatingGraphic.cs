@@ -22,6 +22,7 @@ public sealed class StarRatingGraphic : MaskableGraphic
         displayTier=tier>0 ? Mathf.Clamp(tier,1,3) : stars;
         ApplyMedals();
         if (!Application.isPlaying || !isActiveAndEnabled || pngStars == null) return;
+        if (milestones && stars > previous) CafeSound.Play(CafeSoundCue.MedalEarned);
         for (int i = previous; i < stars; i++)
         {
             restingScales[i] = pngStars[i].rectTransform.localScale;

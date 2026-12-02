@@ -11,6 +11,7 @@ public class LoadingScreenView
     public GameObject panel;
     public Image fill;
     public TextMeshProUGUI percentage;
+    public float progressWidth=880;
     public RectTransform[] heroes;
     [NonSerialized] public int displayedPercentage=-1;
 }
@@ -87,7 +88,7 @@ public class LoadingUI : MonoBehaviour
     }
     private void SetProgress(LoadingScreenView view,float value)
     {
-        Progress=Mathf.Clamp01(value);view.fill.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,880*Progress);
+        Progress=Mathf.Clamp01(value);view.fill.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,view.progressWidth*Progress);
         int percent=Mathf.FloorToInt(Progress*100);
         if(view.displayedPercentage!=percent) {view.displayedPercentage=percent;view.percentage.text=percent+"%";}
     }

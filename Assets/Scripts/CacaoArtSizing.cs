@@ -23,7 +23,7 @@ public sealed class CacaoArtSizing : MonoBehaviour
         TabButtonStyle.ApplyAll(transform);
         foreach(var image in GetComponentsInChildren<Image>(true))
         {
-            if(!image.sprite || image is RoundedImage) continue;
+            if(!image.sprite || image is RoundedImage || ReviewedCafeWidgets.Owns(image.transform)) continue;
             var source=image.sprite;string name=source.name;
             if(name!="Panel__Header" && name!="Button__Primary" && name!="Button__Secondary") continue;
             if(name=="Panel__Header" && image.type==Image.Type.Simple && image.preserveAspect) continue;

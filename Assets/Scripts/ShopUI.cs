@@ -159,7 +159,7 @@ public class ShopUI : MonoBehaviour
     }
     private void BuyBooster(BoosterType booster)
     {
-        EconomyStore.TryBuyBooster(booster,out var message);
+        if(EconomyStore.TryBuyBooster(booster,out var message)) CafeSound.Play(CafeSoundCue.Purchase);
         if(statusText) statusText.text=message;
     }
     public void SelectGarden() { SelectBackground(EconomyStore.DefaultBackgroundId); }
@@ -169,11 +169,11 @@ public class ShopUI : MonoBehaviour
         var inventory=EconomyStore.Inventory;
         if(inventory.ownedBackgrounds.Contains(id))
         {
-            if(EconomyStore.TryEquipBackground(id) && statusText) statusText.text="Background equipped.";
+            if(EconomyStore.TryEquipBackground(id)) {CafeSound.Play(CafeSoundCue.Equip);if(statusText) statusText.text="Background equipped.";}
         }
         else
         {
-            EconomyStore.TryBuyBackground(id,out var message);
+            if(EconomyStore.TryBuyBackground(id,out var message)) CafeSound.Play(CafeSoundCue.Purchase);
             if(statusText) statusText.text=message;
         }
     }
@@ -226,6 +226,7 @@ public class ShopUI : MonoBehaviour
             var shopBackground=panel ? panel.GetComponent<Image>() : null;
             if(shopBackground) shopBackground.sprite=selected.baseSprite ? selected.baseSprite : selected.sprite;
         }
+        UnifiedCafeLayouts.Shop(this);
     }
     private void UpdateBackgroundButton(string id,Button button,TextMeshProUGUI label,PlayerInventory inventory,ShopBackground item=null)
     {

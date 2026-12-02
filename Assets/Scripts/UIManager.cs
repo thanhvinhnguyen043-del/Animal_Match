@@ -27,6 +27,7 @@ public class UIManager : MonoBehaviour
     public Button settingsRestartButton;
     public TextMeshProUGUI gameplayLevelText;
     private bool gameplayActive;
+    public bool GameplayActive => gameplayActive;
     private bool settingsOpen;
     private float SettingsHiddenX => settingsPanel.rect.width + 200f;
 
@@ -68,6 +69,7 @@ public class UIManager : MonoBehaviour
         }
         settingsPanel.SetAsLastSibling();
         settingsPanel.anchoredPosition = Vector2.zero;
+        ApprovedCafeUI.Settings(GetComponent<ProgressUI>(),gameplayActive);
     }
 
     public void CloseSettings()

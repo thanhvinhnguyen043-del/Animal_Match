@@ -2,290 +2,169 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Coordinates follow the approved 1600 x 900 previews; the game canvas is 1920 x 1080.
+// Native, editable counterparts of the approved 1600 x 900 SVG review layouts.
 public static class UnifiedCafeLayouts
 {
+    public const float AchievementRowHeight=112;
+    public static readonly Color Cocoa=new Color(.39f,.22f,.12f);
     public static bool Owns(Transform node)
+    {for(var p=node;p;p=p.parent)if(p.Find("UnifiedShopTray")||p.Find("UnifiedAchievementTray")||p.Find("UnifiedRoomTray")||p.Find("UnifiedWardrobeTray")||p.Find("UnifiedStudioTray"))return true;return false;}
+    public static void Place(Transform t,float x,float y,float w,float h)
+    {if(t)GameplayHudStyle.Place((RectTransform)t,x*1.2f,y*1.2f,w*1.2f,h*1.2f);}
+    public static RectTransform Node(Transform p,string n,float x,float y,float w,float h)
+    {var t=p.Find(n) as RectTransform;if(!t){t=new GameObject(n,typeof(RectTransform)).GetComponent<RectTransform>();t.SetParent(p,false);}Place(t,x,y,w,h);return t;}
+    public static void Hide(Transform p,params string[] names)
+    {if(!p)return;foreach(var n in names){var t=p.Find(n);if(t)t.gameObject.SetActive(false);}}
+    public static void Style(TextMeshProUGUI t,float size,bool center=false,bool light=false)
     {
-        for(var p=node;p;p=p.parent)
-            if(p.Find("UnifiedShopTray") || p.Find("UnifiedAchievementTray") || p.Find("UnifiedRoomTray") || p.Find("UnifiedWardrobeTray") || p.Find("UnifiedStudioTray"))return true;
-        return false;
+        if(!t)return;var png=t.GetComponent<PngTextView>();if(png){png.enabled=false;if(png.wordImage)png.wordImage.gameObject.SetActive(false);if(png.dynamicText)png.dynamicText.gameObject.SetActive(false);}
+        t.enabled=true;t.font=GameTypography.Current.font;t.fontSharedMaterial=t.font.material;t.fontStyle=FontStyles.Normal;
+        var material=Resources.Load<Material>("ApprovedUI/Legacy"+(light?"CreamLettering":"CoffeeLettering"));if(material)t.fontSharedMaterial=material;
+        t.color=light?new Color(1,.976f,.88f):Cocoa;t.fontSize=t.fontSizeMax=LegacyUIReadability.Size(size)*1.2f;t.fontSizeMin=size*1.05f;t.enableAutoSizing=true;
+        t.alignment=center?TextAlignmentOptions.Center:TextAlignmentOptions.MidlineLeft;t.margin=Vector4.zero;t.raycastTarget=false;t.enableWordWrapping=true;
     }
-    public const float AchievementRowHeight=101f;
-    private static readonly Color Cocoa=new Color(.41f,.24f,.14f);
-    private static readonly Color Muted=new Color(.61f,.46f,.29f);
-    public static void Place(Transform node,float x,float y,float w,float h)
-    {if(node) GameplayHudStyle.Place((RectTransform)node,x*1.2f,y*1.2f,w*1.2f,h*1.2f);}
-    private static RectTransform Node(Transform parent,string name,float x,float y,float w,float h)
+    public static void Text(Transform t,float x,float y,float w,float h,float size,bool center=false)
+    {if(!t)return;Place(t,x,y,w,h);Style(t.GetComponent<TextMeshProUGUI>(),size,center);}
+    public static TextMeshProUGUI Label(Transform p,string n,string value,float x,float y,float w,float h,float size=20,bool center=false)
+    {var t=Node(p,n,x,y,w,h);var l=t.GetComponent<TextMeshProUGUI>();if(!l)l=t.gameObject.AddComponent<TextMeshProUGUI>();l.gameObject.SetActive(true);l.text=value;Style(l,size,center);return l;}
+    public static Image Art(Transform p,string n,Sprite sprite,float x,float y,float w,float h)
+    {var t=Node(p,n,x,y,w,h);var i=t.GetComponent<Image>();if(!i)i=t.gameObject.AddComponent<Image>();t.gameObject.SetActive(true);i.enabled=true;i.sprite=sprite;i.type=Image.Type.Simple;i.preserveAspect=true;i.color=Color.white;i.raycastTarget=false;return i;}
+    public static Sprite Sprite(string name){var art=Resources.Load<ApprovedCafeArt>("ApprovedUI/Art");return art?art.Find(name):Resources.Load<Sprite>("ApprovedUI/"+name);}
+    public static Image Tray(Transform p,string n,float x,float y,float w,float h)
+    {var i=RewardFrameArt.Create(p,n,"Common",x*1.2f,y*1.2f,w*1.2f,h*1.2f);i.pixelsPerUnitMultiplier=7;i.transform.SetAsFirstSibling();if(p.Find("Header")||p.Find("Panel__Header"))i.transform.SetSiblingIndex(2);return i;}
+    public static void Plain(Transform t)
+    {foreach(var i in t.GetComponents<Image>())i.enabled=false;foreach(var i in t.GetComponents<RoundedImage>())i.enabled=false;foreach(var o in t.GetComponents<Outline>())o.enabled=false;Hide(t,"CardFrame","WarmTrim","CreamInset","ThemedFrame","CafePanelPNG","UnifiedRowDivider","StudioItemDivider");}
+    public static void Button(Transform t,float x,float y,float w,string caption=null,bool? green=null)
     {
-        var old=parent.Find(name);
-        var rect=old ? (RectTransform)old : new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();
-        if(!old)rect.SetParent(parent,false);
-        Place(rect,x,y,w,h);return rect;
+        if(!t)return;Place(t,x,y,w,w/4);var i=t.GetComponent<Image>();if(!i)i=t.gameObject.AddComponent<Image>();
+        bool selected=green??(i.sprite&&(i.sprite.name.Contains("Green")||i.sprite.name.Contains("Primary")));
+        i.enabled=true;i.sprite=Resources.Load<Sprite>("TabButtons/"+(selected?"Green":"Blue"));i.type=Image.Type.Simple;i.preserveAspect=true;i.color=Color.white;
+        var b=t.GetComponent<Button>();if(b)b.targetGraphic=i;
+        var l=t.GetComponentInChildren<TextMeshProUGUI>(true);if(l){l.gameObject.SetActive(true);if(caption!=null)l.text=caption;Style(l,w>=340?28:w>=280?24:w>=180?21:18,true,true);var r=l.rectTransform;r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=new Vector2(10,3);r.offsetMax=new Vector2(-10,-3);}
     }
-    private static void Hide(Transform parent,params string[] names)
-    {foreach(string name in names){var node=parent.Find(name);if(node)node.gameObject.SetActive(false);}}
-    private static void Plain(Transform root)
+    public static void IconButton(Transform t,string art,float x,float y,float size)
+    {if(!t)return;Place(t,x,y,size,size);var i=t.GetComponent<Image>();if(i){i.enabled=true;i.sprite=art=="Back"?Resources.Load<Sprite>("MenuIcons/Back"):Sprite("Icon__"+art);i.color=Color.white;i.type=Image.Type.Simple;i.preserveAspect=true;var b=t.GetComponent<Button>();if(b)b.targetGraphic=i;}foreach(var l in t.GetComponentsInChildren<TextMeshProUGUI>(true))l.gameObject.SetActive(false);}
+    public static void Frame(Transform t,string art)
+    {if(!t)return;t.gameObject.SetActive(true);Place(t,25,96,1550,775);var i=CafeFrameLayouts.Panel(t,art);i.gameObject.SetActive(true);i.enabled=true;i.type=Image.Type.Simple;i.preserveAspect=true;}
+    public static void Header(Transform root,string art,string title,string caption,float width=560)
+    {var t=root.Find(art);Place(t,800-width/2,-10,width,width/3);if(t){var i=t.GetComponent<Image>();i.sprite=Sprite("Panel__Header");i.type=Image.Type.Simple;i.preserveAspect=true;}var l=root.Find(title);Text(l,800-width*.4f,width/6-39,width*.8f,58,34,true);if(l){var text=l.GetComponent<TextMeshProUGUI>();text.text=caption;Style(text,34,true,true);}}
+    public static void Line(Transform p,string n,float x,float y,float w,float h)
+    {var i=Art(p,n,null,x,y,w,h);i.color=new Color(.80f,.65f,.43f,.7f);i.preserveAspect=false;}
+    public static void Currency(Transform root,float x=1380,float y=32)
     {
-        foreach(var image in root.GetComponents<Image>())image.enabled=false;
-        foreach(var outline in root.GetComponents<Outline>())outline.enabled=false;
-        Hide(root,"CardFrame","WarmTrim","CreamInset","ThemedFrame","CafePanelPNG");
+        var bg=Art(root,"ApprovedCurrency",Sprite("Plate__Status"),x,y,208.333f,55);bg.raycastTarget=false;Capsule(bg);
+        Art(root,"ApprovedCoin",Sprite("Icon__Coin"),x-14.167f,y-4.167f,63.333f,63.333f);
+        Label(root,"ApprovedCoinValue",EconomyStore.Inventory.coins.ToString("N0"),x+64,y+8,112,41,31.667f,true);
     }
-    private static Image Art(Transform parent,string name,Sprite sprite,float x,float y,float w,float h)
+    public static void Shop(ShopUI s)
     {
-        var node=Node(parent,name,x,y,w,h);var image=node.GetComponent<Image>();
-        if(!image)image=node.gameObject.AddComponent<Image>();
-        image.enabled=true;image.sprite=sprite;image.color=Color.white;
-        image.type=Image.Type.Simple;image.preserveAspect=true;image.raycastTarget=false;return image;
-    }
-    private static TextMeshProUGUI Label(Transform parent,string name,string value,float x,float y,float w,float h,float size=20)
-    {
-        var node=Node(parent,name,x,y,w,h);var label=node.GetComponent<TextMeshProUGUI>();
-        if(!label)label=node.gameObject.AddComponent<TextMeshProUGUI>();
-        label.font=GameTypography.Current.font;label.text=value;label.color=Cocoa;label.raycastTarget=false;
-        label.fontSize=label.fontSizeMax=size*1.2f;label.fontSizeMin=size*1.05f;label.enableAutoSizing=true;
-        label.alignment=TextAlignmentOptions.MidlineLeft;return label;
-    }
-    private static void Text(Transform node,float x,float y,float w,float h,float size,bool center=false)
-    {
-        if(!node)return;Place(node,x,y,w,h);var label=node.GetComponent<TextMeshProUGUI>();if(!label)return;
-        label.fontSize=label.fontSizeMax=size*1.2f;label.fontSizeMin=size*.95f;label.enableAutoSizing=true;
-        label.alignment=center ? TextAlignmentOptions.Center : TextAlignmentOptions.MidlineLeft;
-    }
-    private static Image Tray(Transform parent,string name,float x,float y,float w,float h)
-    {
-        var image=RewardFrameArt.Create(parent,name,"Common",x*1.2f,y*1.2f,w*1.2f,h*1.2f);
-        image.pixelsPerUnitMultiplier=5.5f;image.transform.SetSiblingIndex(2);return image;
-    }
-    private static void Line(Transform root,string name,float x,float y,float w,float h)
-    {
-        var image=Art(root,name,null,x,y,w,h);image.color=new Color(.84f,.71f,.52f);image.preserveAspect=false;
-    }
-    private static void Button(Transform node,float x,float y,float w,string label=null,bool? green=null)
-    {
-        if(!node)return;Place(node,x,y,w,w/4);var image=node.GetComponent<Image>();
-        if(image){image.enabled=true;image.type=Image.Type.Simple;image.preserveAspect=true;image.color=Color.white;
-            bool selected=green ?? (image.sprite && (image.sprite.name.Contains("Primary") || image.sprite.name.Contains("Green")));
-            image.sprite=Resources.Load<Sprite>("TabButtons/"+(selected ? "Green" : "Blue"));}
-        var text=node.GetComponentInChildren<TextMeshProUGUI>(true);
-        if(text){text.gameObject.SetActive(true);if(label!=null)text.text=label;var r=text.rectTransform;r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=new Vector2(8,3);r.offsetMax=new Vector2(-8,-3);text.alignment=TextAlignmentOptions.Center;text.fontSizeMax=24;text.fontSizeMin=17;}
-    }
-    private static void Back(Button button)
-    {
-        if(!button)return;Place(button.transform,28,22,78,78);var image=button.GetComponent<Image>();
-        image.sprite=Resources.Load<Sprite>("MenuIcons/Back");image.type=Image.Type.Simple;image.preserveAspect=true;image.color=Color.white;
-        button.targetGraphic=image;foreach(var text in button.GetComponentsInChildren<TextMeshProUGUI>(true))text.gameObject.SetActive(false);
-    }
-    private static void Frame(Transform node,string style)
-    {
-        if(!node)return;Place(node,25,96,1550,775);var image=CafeFrameLayouts.Panel(node,style);
-        image.type=Image.Type.Simple;image.preserveAspect=true;
-    }
-    private static void Header(Transform root,string header,string title,float width)
-    {
-        var image=root.Find(header);Place(image,800-width/2,130-width/6,width,width/3);
-        if(image){var art=image.GetComponent<Image>();art.type=Image.Type.Simple;art.preserveAspect=true;}
-        Text(root.Find(title),800-width*.35f,103,width*.7f,48,35,true);
-    }
-    public static void Shop(ShopUI shop)
-    {
-        var root=shop.panel.transform;Frame(root.Find("ShopWorkspace"),"Shop");
-        Header(root,"Panel__Header","Text__SHOP",600);Back(root.Find("Icon__Back").GetComponent<Button>());
-        Tray(root,"UnifiedShopTray",139,325,1322,410);Line(root,"ShopProductDivider",800,357,2,347);
-        root.Find("ShopProductDivider").gameObject.SetActive(shop.boosterPage.activeSelf);
-        var tabs=new[]{shop.boosterTab.transform,shop.backgroundTab.transform,shop.decorationTab.transform,root.Find("OpenStudio")};
-        for(int i=0;i<tabs.Length;i++)Button(tabs[i],177+i*317,267,295,null,i==3 ? (bool?)true : null);
-        Text(shop.shopStock.transform,400,230,800,32,22,true);
-        foreach(var label in shop.coinLabels)if(label && label.transform.IsChildOf(root))label.gameObject.SetActive(false);
-        Hide(root,"Icon__Coin","Panel__Currency","Plate__Status");
-        foreach(var img in root.GetComponentsInChildren<Image>(true)) if(img.sprite && img.sprite.name=="Panel__Currency")img.gameObject.SetActive(false);
-        if(shop.productScroll){Place(shop.productScroll.viewport,0,0,1600,900);Place(shop.productScroll.content,0,0,1600,900);shop.productScroll.vertical=false;}
-        Place(shop.boosterPage.transform,0,0,1600,900);
-        foreach(Transform child in shop.boosterPage.transform)if(child.name=="Panel__ItemCard")child.gameObject.SetActive(false);
-        var boosts=shop.boosterPage.transform;
-        Text(boosts.Find("Text__HINT"),300,346,350,42,31,true);Text(boosts.Find("Text__SHUFFLE"),950,346,350,42,31,true);
-        Place(boosts.Find("Icon__Hint"),385,399,180,180);Place(boosts.Find("Icon__Shuffle"),1035,399,180,180);
-        Text(boosts.Find("Text__Add_1_hint"),275,582,400,35,24,true);Text(boosts.Find("Text__Add_1_shuffle"),925,582,400,35,24,true);
-        Button(shop.hintBuyButton.transform,328,642,294,null,true);Button(shop.shuffleBuyButton.transform,978,642,294,null,true);
-        Text(shop.hintCount.transform,275,618,400,24,18,true);Text(shop.shuffleCount.transform,925,618,400,24,18,true);
-        Button(shop.previousPageButton.transform,470,789,194);Button(shop.nextPageButton.transform,937,789,194);
-        Text(shop.backgroundPageText.transform,720,796,160,40,24,true);Text(shop.statusText.transform,300,746,1000,32,19,true);
-        // All shop pages keep their existing purchases and thumbnail previews.
-        for(int i=0;i<shop.backgroundCards.Length;i++)
+        s.decorations.PrepareApprovedCards();var r=s.panel.transform;Frame(r.Find("ShopWorkspace"),"Shop");Header(r,"Panel__Header","Text__SHOP","SHOP",500);IconButton(r.Find("Icon__Back"),"Back",28,22,72);
+        s.shopStock.gameObject.SetActive(false);Hide(r,"Icon__Coin","Panel__Currency","Plate__Status");foreach(var l in s.coinLabels)if(l&&l.transform.IsChildOf(r))l.gameObject.SetActive(false);
+        Currency(r,1380,25);Counter(r,"Hint",s.hintCount,1060,EconomyStore.Inventory.hints);Counter(r,"Shuffle",s.shuffleCount,1220,EconomyStore.Inventory.shuffles);
+        var tabs=new[]{s.boosterTab.transform,s.backgroundTab.transform,s.decorationTab.transform,r.Find("OpenStudio")};
+        for(int i=0;i<4;i++)Button(tabs[i],177+i*317,255,295,null,i==0?s.boosterPage.activeSelf:i==1?System.Array.Exists(s.backgroundPages,p=>p.activeSelf):i==2?s.decorationPage.activeSelf:false);
+        Tray(r,"UnifiedShopTray",139,335,1322,410);Line(r,"ShopProductDivider",800,362,2,354);r.Find("ShopProductDivider").gameObject.SetActive(s.boosterPage.activeSelf);
+        if(s.productScroll){Place(s.productScroll.viewport,0,0,1600,900);Place(s.productScroll.content,0,0,1600,900);s.productScroll.vertical=false;}
+        Place(s.boosterPage.transform,0,0,1600,900);foreach(Transform t in s.boosterPage.transform)if(t.name=="Panel__ItemCard")t.gameObject.SetActive(false);
+        var bg=r.Find("Background");if(bg)bg.SetAsFirstSibling();var quiet=r.Find("Overlay__WarmQuiet");if(quiet)quiet.SetSiblingIndex(1);r.Find("ShopWorkspace").SetSiblingIndex(2);r.Find("UnifiedShopTray").SetSiblingIndex(3);
+        var b=s.boosterPage.transform;Text(b.Find("Text__HINT"),300,358,350,44,31,true);Text(b.Find("Text__SHUFFLE"),950,358,350,44,31,true);
+        Place(b.Find("Icon__Hint"),390,420,170,170);Place(b.Find("Icon__Shuffle"),1040,420,170,170);
+        Text(b.Find("Text__Add_1_hint"),275,602,400,36,24,true);Text(b.Find("Text__Add_1_shuffle"),925,602,400,36,24,true);
+        Button(s.hintBuyButton.transform,328,659,294,null,true);Button(s.shuffleBuyButton.transform,978,659,294,null,true);
+        Button(s.previousPageButton.transform,470,790,194);Button(s.nextPageButton.transform,937,790,194);Text(s.backgroundPageText.transform,720,795,160,40,24,true);Text(s.statusText.transform,300,749,1000,30,18,true);
+        foreach(var card in s.backgroundCards)
         {
-            var card=shop.backgroundCards[i];var box=card.button.transform.parent;Place(box,175+i%2*640,354+(i%4)/2*160,610,148);
-            Plain(box);ProductFrame(box,610,148);Place(card.preview.transform,12,17,156,106);Text(box.Find("Name"),190,12,390,32,24);
-            Text(card.description.transform,190,48,390,32,18);Button(card.button.transform,190,87,240);
+            int i=System.Array.IndexOf(s.backgroundCards,card)%4;var box=card.button.transform.parent;Place(box,171+i*321,343,292,373);Plain(box);Tray(box,"UnifiedProductFrame",0,0,292,373);
+            Text(box.Find("Name"),14,17,264,42,24,true);Place(card.preview.transform,23,65,245,138);card.preview.preserveAspect=true;
+            Text(card.description.transform,18,218,256,66,18,true);Button(card.button.transform,27,297,238);
+            if(card.lockIcon)Place(card.lockIcon.transform,240,175,30,30);if(card.actionIcon)card.actionIcon.gameObject.SetActive(false);
         }
-        for(int i=0;i<shop.decorations.shopCards.Length;i++)
+        for(int i=0;i<s.decorations.shopCards.Length;i++)
         {
-            var card=shop.decorations.shopCards[i];var box=card.button.transform.parent;Place(box,175+i%3*422,347+i/3*186,397,173);Plain(box);ProductFrame(box,397,173);
-            Place(card.preview.transform,15,24,95,118);Text(card.title.transform,122,15,257,30,20);Text(card.detail.transform,122,48,257,38,17);Button(card.button.transform,122,99,240);
+            var c=s.decorations.shopCards[i];var box=c.button.transform.parent;Place(box,171+i*321,343,292,373);Plain(box);Tray(box,"UnifiedProductFrame",0,0,292,373);
+            Text(c.title.transform,14,18,264,48,24,true);Place(c.preview.transform,60,78,172,154);c.preview.preserveAspect=true;
+            Text(c.detail.transform,18,242,256,43,18,true);Button(c.button.transform,27,297,238,"PREVIEW");
         }
     }
-    private static void ProductFrame(Transform card,float width,float height)
-    {
-        var frame=RewardFrameArt.Create(card,"UnifiedProductFrame","Common",0,0,width*1.2f,height*1.2f);
-        frame.pixelsPerUnitMultiplier=7;frame.transform.SetAsFirstSibling();
-    }
-
-    public static void Studio(DecorationStudio studio)
-    {
-        if(!studio || !studio.room)return;var root=studio.panel.transform;
-        Hide(root,"RoomWorkspace","InventoryWorkspace","ActionShelf","FixedAreaHelp");studio.coins.gameObject.SetActive(false);
-        var bg=root.GetComponent<Image>();if(bg){bg.color=new Color(.97f,.91f,.79f);bg.raycastTarget=true;}
-        Place(root.Find("Header"),545,-8,510,170);var header=root.Find("Header").GetComponent<Image>();header.type=Image.Type.Simple;header.preserveAspect=true;
-        Text(root.Find("Title"),580,64,440,48,28,true);root.Find("Title").GetComponent<TextMeshProUGUI>().color=Color.white;Back(root.Find("Close").GetComponent<Button>());
-        Label(root,"StudioRoomCaption","CURRENT ROOM",61,114,450,24,15).color=Muted;
-        Text(studio.roomName.transform,61,140,650,34,28);
-        Button(root.Find("ChangeBackground"),1236,40,320);
-        Tray(root,"UnifiedStudioTray",44,254,994,580);Tray(root,"StudioInventoryFrame",1071,156,485,678);
-        Tray(root,"StudioSlotFrame",44,186,994,54);Tray(root,"StudioActionFrame",25,845,1550,53);
-        Place(studio.room.transform,70,279,942,529.875f);studio.room.preserveAspect=true;
-        var slots=root.Find("SlotButtons");Place(slots,44,186,994,54);
-        for(int i=0;i<studio.slotButtons.Length;i++){Button(studio.slotButtons[i].transform,15+i*121,12,117);var caption=studio.slotButtons[i].GetComponentInChildren<TextMeshProUGUI>();caption.fontSizeMax=18.6f;caption.fontSizeMin=16;caption.enableAutoSizing=true;}
-        Text(root.Find("InventoryTitle"),1100,174,426,40,27,true);Text(studio.pageLabel.transform,1100,214,426,31,17,true);
-        var viewport=Node(root,"StudioOwnedList",1097,264,433,156);var scroll=viewport.GetComponent<ScrollRect>();
-        if(!scroll){var image=viewport.gameObject.AddComponent<Image>();image.color=Color.clear;viewport.gameObject.AddComponent<RectMask2D>();scroll=viewport.gameObject.AddComponent<ScrollRect>();}
-        var content=Node(viewport,"Items",0,0,433,studio.inventoryCards.Length*70);scroll.viewport=viewport;scroll.content=content;scroll.horizontal=false;scroll.vertical=true;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.scrollSensitivity=38;
-        for(int i=0;i<studio.inventoryCards.Length;i++)
-        {
-            var c=studio.inventoryCards[i];var card=c.preview.transform.parent;card.SetParent(content,false);Place(card,0,i*70,425,65);Plain(card);
-            Place(c.preview.transform,8,3,60,59);Text(c.title.transform,83,5,326,27,19);Text(c.detail.transform,83,32,326,28,15);
-            Place(c.button.transform,0,0,425,65);c.button.GetComponent<Image>().color=Color.clear;c.action.gameObject.SetActive(false);
-            Line(card,"StudioItemDivider",80,64,328,1);
-        }
-        Label(root,"StudioPreviewHeading","PREVIEW",1100,432,426,30,18).alignment=TextAlignmentOptions.Center;
-        Hide(root,"StudioPreviewGlow");var disk=Node(root,"StudioPreviewDisk",1193,456,240,240);var glow=disk.GetComponent<RoundedImage>();if(!glow)glow=disk.gameObject.AddComponent<RoundedImage>();glow.cornerRadius=144;glow.color=new Color(1,.91f,.71f,.4f);glow.raycastTarget=false;
-        var portrait=Art(root,"StudioItemPreview",null,1224,469,177,211);portrait.preserveAspect=true;portrait.transform.SetAsLastSibling();
-        Text(studio.selection.transform,1098,683,430,32,22,true);
-        Label(root,"StudioPreviewHint","One item per area. Mix any skin.",1098,718,430,26,16).alignment=TextAlignmentOptions.Center;
-        var equip=Node(root,"StudioEquip",1169,751,286,71.5f);if(!equip.GetComponent<Image>())equip.gameObject.AddComponent<Image>();if(!equip.GetComponent<Button>())equip.gameObject.AddComponent<Button>();
-        Label(equip,"Label","EQUIP TO AREA",0,0,286,71.5f,21);Button(equip,1169,751,286,null,true);equip.GetComponent<Button>().targetGraphic=equip.GetComponent<Image>();
-        Button(studio.remove.transform,822,842,210,"REMOVE AREA");Button(studio.clear.transform,1050,842,210,"CLEAR ROOM");Button(studio.save.transform,1298,836,240,"SAVE ROOM",true);
-        Text(studio.status.transform,60,855,730,34,17);
-        Button(studio.previous.transform,1100,247,90);Button(studio.next.transform,1438,247,90);
-        StudioTypography(studio);
-        // The dedicated list scrolls; page controls remain available when more than six items are owned.
-    }
-    private static void StudioTypography(DecorationStudio studio)
-    {
-        var root=studio.panel.transform;var body=Resources.Load<Material>("StudioTypography/CoffeeBody");var button=Resources.Load<Material>("StudioTypography/CoffeeButton");
-        foreach(var label in root.GetComponentsInChildren<TextMeshProUGUI>(true))
-        {
-            // The background chooser keeps its own layout and type sizes.
-            if(studio.backgroundPanel && label.transform.IsChildOf(studio.backgroundPanel.transform))continue;
-            bool onButton=label.GetComponentInParent<Button>(true) && !label.transform.IsChildOf(root.Find("StudioOwnedList"));
-            bool white=onButton || label.name=="Title";
-            var material=white?button:body;PngTextView.Attach(label);var lettering=label.GetComponent<PngTextView>();if(lettering)lettering.textMaterialOverride=material;
-            label.fontSharedMaterial=material;label.color=white?new Color(1,.973f,.875f):Cocoa;label.UpdateMeshPadding();
-        }
-        void Size(Transform node,float max,float min){if(!node)return;var t=node.GetComponent<TextMeshProUGUI>();if(!t)t=node.GetComponentInChildren<TextMeshProUGUI>(true);if(!t)return;t.fontSize=t.fontSizeMax=max;t.fontSizeMin=min;t.enableAutoSizing=true;}
-        Size(root.Find("Title"),40,36);Size(studio.roomName.transform,37,33);Size(root.Find("StudioRoomCaption"),21,19);
-        Size(root.Find("InventoryTitle"),37,33);Size(studio.pageLabel.transform,24,21);Size(root.Find("StudioPreviewHeading"),26,24);
-        Size(studio.selection.transform,32,27);Size(root.Find("StudioPreviewHint"),23,21);Size(studio.status.transform,23,20);
-        Size(root.Find("ChangeBackground"),30,26);Size(root.Find("StudioEquip"),30,26);Size(studio.save.transform,32,28);Size(studio.remove.transform,28,24);Size(studio.clear.transform,28,24);
-        foreach(var slot in studio.slotButtons)Size(slot.transform,23,21);
-        foreach(var c in studio.inventoryCards){Size(c.title.transform,27,23);Size(c.detail.transform,22,20);}
-    }
-    public static void StudioItem(DecorationStudio studio,DecorationItem item,bool equipped)
-    {
-        var root=studio.panel.transform;var image=root.Find("StudioItemPreview").GetComponent<Image>();image.sprite=item?.sprite;image.enabled=item!=null && item.sprite;
-        root.Find("StudioPreviewDisk").gameObject.SetActive(item!=null);
-        var label=root.Find("StudioEquip").GetComponentInChildren<TextMeshProUGUI>();label.text=equipped?"REMOVE FROM AREA":"EQUIP TO AREA";label.color=Color.white;
-        root.Find("StudioEquip").GetComponent<Button>().interactable=item!=null && item.sprite;
-        root.Find("StudioPreviewHint").GetComponent<TextMeshProUGUI>().text=item==null?"Choose an owned item above.":"One item per area. Mix any skin.";
-    }
-
+    static void Capsule(Image i){i.type=Image.Type.Sliced;i.preserveAspect=false;if(i.sprite)i.pixelsPerUnitMultiplier=i.sprite.rect.height/Mathf.Max(1,i.rectTransform.rect.height);}
+    static void Counter(Transform r,string name,TextMeshProUGUI old,float x,int value)
+    {if(old&&old.transform.IsChildOf(r))old.gameObject.SetActive(false);Capsule(Art(r,"Approved"+name+"Counter",Sprite("Plate__Status"),x,28,140,50));Art(r,"Approved"+name+"Icon",Sprite("Icon__"+name),x-10,17,70,70);Label(r,"Approved"+name+"Value",value.ToString(),x+62,33,76,36,25,true);}
     public static void Achievements(ProgressUI p)
     {
-        if(!p.achievementScroll)return;var root=p.panel.transform.Find("Popup");Place(root,0,0,1600,900);
-        Frame(root.Find("Frame"),"Achievements");Header(root,"Header","Title",740);Back(p.closeButton);
-        Tray(root,"UnifiedAchievementTray",139,325,1322,410);
-        Text(p.summary.transform,300,229,1000,34,22,true);
-        string[] captions={"ALL","MEDALS","COMBOS","PLAY","COLLECTION","READY"};
-        for(int i=0;i<p.filters.Length;i++)Button(p.filters[i].transform,159+i*214,267,205,captions[i]);
-        Place(p.achievementScroll.viewport,173,344,1257,303);p.achievementScroll.horizontal=false;p.achievementScroll.vertical=true;
-        var content=p.achievementScroll.content;var position=content.anchoredPosition;Place(content,0,0,1257,p.cards.Length*101);content.anchoredPosition=new Vector2(0,position.y);
+        if(!p.achievementScroll)return;var r=p.panel.transform.Find("Popup");Place(r,0,0,1600,900);Frame(r.Find("Frame"),"Achievements");Header(r,"Header","Title","ACHIEVEMENTS",740);IconButton(p.closeButton.transform,"Back",28,22,72);
+        Tray(r,"UnifiedAchievementTray",139,302,1322,373);Text(p.summary.transform,300,215,1000,34,22,true);
+        string[] captions={"ALL","MEDALS","COMBOS","PLAY","COLLECTION","READY"};for(int i=0;i<p.filters.Length;i++)Button(p.filters[i].transform,159+i*214,255,205,captions[i]);
+        Place(p.achievementScroll.viewport,150,315,1284,350);p.achievementScroll.horizontal=false;p.achievementScroll.vertical=true;p.achievementScroll.movementType=ScrollRect.MovementType.Clamped;p.achievementScroll.scrollSensitivity=45;
+        CafeUIDetailArt.AchievementScroll(p.achievementScroll,r);
+        var content=p.achievementScroll.content;var pos=content.anchoredPosition;float height=Mathf.Max(350,content.rect.height/1.2f);Place(content,0,0,1284,height);content.anchoredPosition=new Vector2(0,pos.y);
         for(int i=0;i<p.cards.Length;i++)
         {
-            var c=p.cards[i];Place(c.root.transform,0,i*101,1240,101);Plain(c.root.transform);
-            Place(c.icon.transform,6,6,83,88);Text(c.title.transform,117,3,510,32,24);Text(c.description.transform,117,33,510,32,19);
-            Text(c.progress.transform,557,4,120,31,21,true);Text(c.reward.transform,745,20,230,52,18);
-            var rewardFrame=c.root.transform.Find(c.reward.name+"RewardFramePNG");if(rewardFrame)rewardFrame.gameObject.SetActive(false);
-            Place(c.fill.transform.parent,117,77,559,12);Button(c.button.transform,985,26,231);
-            Line(c.root.transform,"UnifiedRowDivider",0,100,1240,1);
+            var c=p.cards[i];Place(c.root.transform,0,i*112,1267,100);Plain(c.root.transform);Tray(c.root.transform,"ApprovedRowFrame",0,0,1267,100);
+            Place(c.icon.transform,17,10,85,80);Text(c.title.transform,130,10,630,31,24);Text(c.description.transform,130,40,630,29,19);
+            Text(c.progress.transform,620,64,140,28,19,true);Text(c.reward.transform,780,19,225,62,18,true);Place(c.fill.transform.parent,130,83,420,8);Button(c.button.transform,1025,25,210);
         }
-        Art(root,"BonusChestArt",Resources.Load<Sprite>("ActivityIcons/Chest"),179,659,78,66);
-        Text(p.milestoneLabel.transform,0,0,525,26,21);Text(p.milestoneProgress.transform,0,27,525,24,17);
-        Place(p.milestoneButton.transform,278,671,1108,53);var old=p.milestoneButton.GetComponent<Image>();if(old)old.color=Color.clear;
-        var action=Art(p.milestoneButton.transform,"UnifiedChestAction",Resources.Load<Sprite>("TabButtons/Blue"),880,0,231,58);
-        var label=Label(p.milestoneButton.transform,"UnifiedChestActionLabel","BONUS CHEST",880,0,231,58,20);label.alignment=TextAlignmentOptions.Center;
-        action.raycastTarget=false;
-        Text(p.notice.transform,330,751,940,35,19,true);
-        p.previousButton.gameObject.SetActive(false);p.nextButton.gameObject.SetActive(false);p.pageLabel.gameObject.SetActive(false);
+        Tray(r,"ApprovedBonusFrame",160,690,1274,130);Art(r,"BonusChestArt",Resources.Load<Sprite>("ActivityIcons/Chest"),182,698,110,112);
+        Place(p.milestoneButton.transform,320,699,1086,104);var img=p.milestoneButton.GetComponent<Image>();if(img)img.color=Color.clear;
+        Text(p.milestoneLabel.transform,0,3,735,43,29);Text(p.milestoneProgress.transform,0,52,735,43,20);
+        var a=Art(p.milestoneButton.transform,"UnifiedChestAction",Resources.Load<Sprite>("TabButtons/Blue"),825,21,231,58);a.raycastTarget=false;p.milestoneButton.targetGraphic=a;
+        var l=Label(p.milestoneButton.transform,"UnifiedChestActionLabel","CLAIM CHEST",825,21,231,58,21,true);Style(l,21,true,true);
+        Text(p.notice.transform,300,826,1000,30,18,true);p.previousButton.gameObject.SetActive(false);p.nextButton.gameObject.SetActive(false);p.pageLabel.gameObject.SetActive(false);
     }
-    public static void Rooms(RoomRewardsUI rewards)
+    public static void Rooms(RoomRewardsUI p)
     {
-        var root=rewards.panel.transform;Frame(root.Find("RoomRewardSurface"),"RoomRewards");Header(root,"Header","Title",850);
-        Back(root.Find("Close").GetComponent<Button>());Tray(root,"UnifiedRoomTray",139,325,1322,410);
-        Text(rewards.summary.transform,200,229,1200,34,22,true);
-        for(int i=0;i<rewards.filters.Length;i++)Button(rewards.filters[i].transform,177+i*317,267,295,i==1?"MEDALS":null);
-        Line(root,"RoomFeatureDivider",640,357,2,347);
-        for(int i=0;i<rewards.cards.Length;i++)
+        var r=p.panel.transform;Frame(r.Find("RoomRewardSurface"),"RoomRewards");Header(r,"Header","Title","PLAY, COLLECT, DECORATE",740);IconButton(r.Find("Close"),"Back",28,22,72);
+        Hide(r,"UnifiedRoomTray","RoomFeatureDivider","RoomFeatureHeading","RoomFeaturePhoto","RoomFeatureTitle","RoomFeatureDetail","RoomFeatureProgress");
+        Text(p.summary.transform,200,215,1200,34,22,true);for(int i=0;i<p.filters.Length;i++)Button(p.filters[i].transform,177+i*317,255,295,i==1?"MEDALS":null);
+        for(int i=0;i<p.cards.Length;i++)
         {
-            var c=rewards.cards[i];Place(c.root.transform,675,351+i*89,755,89);Plain(c.root.transform);
-            Place(c.preview.transform,7,12,108,62);Text(c.title.transform,137,7,370,29,24);Text(c.detail.transform,137,35,390,26,17);
-            Text(c.progress.transform,137,62,390,22,15);Button(c.button.transform,568,20,165);
-            if(i>0)Line(c.root.transform,"UnifiedRowDivider",7,0,729,1);
+            var c=p.cards[i];if(c.action.text=="LOCKED")c.action.text="COMPLETE GOAL";else if(c.action.text=="USE"||c.action.text=="EQUIPPED"||c.action.text=="COMPLETE")c.action.text="DECORATE";Place(c.root.transform,171+i*321,343,292,373);Plain(c.root.transform);Tray(c.root.transform,"ApprovedRoomCard",0,0,292,373);
+            Place(c.preview.transform,23,63,245,138);c.preview.preserveAspect=true;Text(c.title.transform,14,15,264,42,24,true);Text(c.detail.transform,18,217,256,57,19,true);Text(c.progress.transform,20,274,252,25,18,true);Button(c.button.transform,27,310,238);
         }
-        Text(rewards.notice.transform,175,739,1250,33,18,true);Button(rewards.previous.transform,470,789,194);Button(rewards.next.transform,937,789,194);Text(rewards.pageLabel.transform,720,794,160,40,24,true);
-        RoomFeature(rewards);
+        Text(p.notice.transform,175,744,1250,34,18,true);Button(p.previous.transform,470,790,194);Button(p.next.transform,937,790,194);Text(p.pageLabel.transform,720,795,160,40,24,true);
     }
-    public static void RoomFeature(RoomRewardsUI rewards)
+    public static void RoomFeature(RoomRewardsUI p) {Rooms(p);}
+    public static void Avatar(Transform r)
     {
-        var root=rewards.panel.transform;int index=-1;
-        for(int i=0;i<rewards.cards.Length;i++)if(rewards.cards[i].root.activeSelf){if(index<0)index=i;if(!rewards.cards[i].button.interactable){index=i;break;}}
-        if(index<0)return;var c=rewards.cards[index];
-        Label(root,"RoomFeatureHeading","REWARD PREVIEW",181,349,411,34,20).color=new Color(.45f,.57f,.35f);
-        var photo=Art(root,"RoomFeaturePhoto",c.preview.sprite,181,388,411,200);photo.enabled=c.preview.sprite;
-        Label(root,"RoomFeatureTitle",c.title.text,181,594,411,42,29);
-        Label(root,"RoomFeatureDetail",c.detail.text,181,638,411,52,20);
-        Label(root,"RoomFeatureProgress",c.progress.text,181,692,411,27,18).color=Muted;
-        int selected=index;var button=photo.GetComponent<Button>();if(!button)button=photo.gameObject.AddComponent<Button>();photo.raycastTarget=true;button.targetGraphic=photo;button.onClick.RemoveAllListeners();button.onClick.AddListener(()=>rewards.PreviewCard(selected));
-    }
-    public static void Avatar(Transform page)
-    {
-        Frame(page.Find("Surface"),"Avatar");Header(page,"Header","Title",850);Back(page.Find("CLOSE").GetComponent<Button>());
-        Hide(page,"PreviewArea");Tray(page,"UnifiedWardrobeTray",139,325,1322,410);Line(page,"WardrobeDivider",623,357,2,347);
-        Label(page,"WardrobeIntro","CHOOSE YOUR COMPANION. MAKE THEIR LOOK YOUR OWN.",300,229,1000,34,22).alignment=TextAlignmentOptions.Center;
-        Text(page.Find("CharacterName"),205,343,355,44,30,true);Text(page.Find("UnlockCondition"),188,383,390,27,18,true);
-        Place(page.Find("CharacterPreview"),239,403,290,277);Place(page.Find("HeadwearPreview"),309,395,157,106);Place(page.Find("CharacterLock"),326,478,110,110);
-        var theme=EconomyStore.FindBackground(EconomyStore.Inventory.selectedBackground);
-        var pedestal=Art(page,"WardrobePedestal",theme!=null && theme.companionPedestal ? theme.companionPedestal : Resources.Load<Sprite>("CompanionArt/Pedestal"),207,602,351,131);
-        pedestal.transform.SetAsLastSibling();page.Find("CharacterPreview").SetAsLastSibling();page.Find("HeadwearPreview").SetAsLastSibling();page.Find("CharacterLock").SetAsLastSibling();
-        Button(page.Find("CHARACTERS"),686,267,310);Button(page.Find("HEADWEAR"),1079,267,310);
-        foreach(Transform card in page)
+        Frame(r.Find("Surface"),"Avatar");Header(r,"Header","Title","MY CHARACTER",560);IconButton(r.Find("CLOSE"),"Back",35,32,72);
+        Hide(r,"PreviewArea","UnifiedWardrobeTray","WardrobeDivider","WardrobeIntro");
+        Text(r.Find("CharacterName"),160,216,400,50,33,true);Text(r.Find("UnlockCondition"),155,709,410,52,21,true);
+        Place(r.Find("CharacterPreview"),205,305,310,310);Place(r.Find("HeadwearPreview"),275,291,172,117);Place(r.Find("CharacterLock"),316,441,88,88);
+        var bg=EconomyStore.FindBackground(EconomyStore.Inventory.selectedBackground);var ped=Art(r,"WardrobePedestal",bg!=null&&bg.companionPedestal?bg.companionPedestal:Resources.Load<Sprite>("CompanionArt/Pedestal"),190,572,340,126.5f);
+        ped.transform.SetAsLastSibling();foreach(string n in new[]{"CharacterPreview","HeadwearPreview","CharacterLock"})if(r.Find(n))r.Find(n).SetAsLastSibling();
+        Button(r.Find("CHARACTERS"),710,245,300);Button(r.Find("HEADWEAR"),1060,245,300);
+        foreach(Transform c in r)
         {
-            bool character=card.name.StartsWith("Character_");bool hat=card.name.StartsWith("Headwear_");if(!character&&!hat)continue;
-            Plain(card);int index=0;
-            if(character)index=PlayerAvatarStore.Index(card.name.Substring(10));else int.TryParse(card.name.Substring(9),out index);
-            if(character)
-            {
-                Place(card,656+index*155,384,145,247);Text(card.Find("Name"),0,11,135,30,18,true);Place(card.Find("FullBody"),4,53,128,134);Place(card.Find("Lock"),47,139,41,47);
-                Text(card.Find("Unlock"),0,199,135,49,14,true);
-                var action=card.Find("Action");if(action){var label=action.GetComponentInChildren<TextMeshProUGUI>();bool selected=label && label.text=="SELECTED";
-                    if(selected)Button(action,-1,198,138,null,true);
-                    else{Place(action,0,0,145,247);action.GetComponent<Image>().color=Color.clear;if(label)label.gameObject.SetActive(false);}}
-            }
-            else
-            {
-                int slot=index%6;Place(card,656+slot%3*254,352+slot/3*148,240,145);
-                Place(card.Find("Hat"),72,0,96,76);Text(card.Find("None"),0,15,240,60,25,true);Text(card.Find("Name"),0,75,240,25,18,true);Button(card.Find("Action"),18,103,204);
-            }
+            bool character=c.name.StartsWith("Character_"),hat=c.name.StartsWith("Headwear_");if(!character&&!hat)continue;int i=0;if(character)i=PlayerAvatarStore.Index(c.name.Substring(10));else int.TryParse(c.name.Substring(9),out i);
+            int slot=i%6;float x=character?(i<3?650+i*260:780+(i-3)*260):650+(slot%3)*260;float y=character?(i<3?330:550):330+(slot/3)*220;
+            Place(c,x,y,240,205);Plain(c);Tray(c,"ApprovedCharacterCard",0,0,240,205);
+            Text(c.Find("Name"),12,9,216,35,20,true);Place(c.Find("FullBody"),65,40,110,105);Place(c.Find("Hat"),65,40,110,105);Place(c.Find("Lock"),101,107,38,38);Text(c.Find("None"),20,47,200,65,25,true);
+            Text(c.Find("Unlock"),14,144,212,51,17,true);var action=c.Find("Action");if(action){Button(action,0,0,240);Place(action,0,0,240,205);action.GetComponent<Image>().color=Color.clear;foreach(var l in action.GetComponentsInChildren<TextMeshProUGUI>(true))l.gameObject.SetActive(false);action.SetAsLastSibling();}
+            if(hat){Text(c.Find("Name"),12,121,216,31,19,true);var l=action?action.GetComponentInChildren<TextMeshProUGUI>(true):null;if(l){l.gameObject.SetActive(true);Place(l.transform,15,157,210,32);Style(l,17,true);}}
         }
-        bool hatsVisible=page.Find("Headwear_0") && page.Find("Headwear_0").gameObject.activeSelf;
-        Text(page.Find("Notice"),hatsVisible?330:664,hatsVisible?740:655,hatsVisible?1000:747,hatsVisible?32:58,19);Button(page.Find("REMOVE HAT"),747,782,255);Button(page.Find("SAVE & USE"),1094,779,293);
-        Button(page.Find("PREV"),698,675,155);Button(page.Find("NEXT"),1210,675,155);Text(page.Find("PageLabel"),920,681,200,32,19,true);
+        Text(r.Find("Notice"),165,780,430,60,19,true);Button(r.Find("REMOVE HAT"),735,782,230);Button(r.Find("SAVE & USE"),1110,770,300,null,true);Button(r.Find("PREV"),710,706,155);Button(r.Find("NEXT"),1220,706,155);Text(r.Find("PageLabel"),935,712,200,35,19,true);
     }
+    public static void Studio(DecorationStudio s)
+    {
+        if(!s||!s.room)return;var r=s.panel.transform;Hide(r,"RoomWorkspace","InventoryWorkspace","ActionShelf","FixedAreaHelp","StudioSlotFrame","StudioActionFrame","StudioPreviewHeading","StudioPreviewDisk","StudioItemPreview","StudioPreviewHint","StudioPreviewGlow");s.coins.gameObject.SetActive(false);
+        var bg=r.GetComponent<Image>();if(bg){bg.color=new Color(.97f,.91f,.79f);bg.raycastTarget=true;}
+        Header(r,"Header","Title","DECORATE YOUR CAFE",540);IconButton(r.Find("Close"),"Back",35,32,72);Button(r.Find("ChangeBackground"),1190,34,360,"CHANGE BACKGROUND");
+        Label(r,"StudioRoomCaption","ROOM PREVIEW",790,137,260,30,18,true);Text(s.roomName.transform,54,132,700,42,29);
+        Tray(r,"UnifiedStudioTray",44,183,1012,574.5f);Place(s.room.transform,50,189,1000,562.5f);s.room.preserveAspect=true;
+        var slots=r.Find("SlotButtons");Place(slots,0,0,1600,900);for(int i=0;i<s.slotButtons.Length;i++)Button(s.slotButtons[i].transform,50+(i%4)*254,765+(i/4)*62,238);
+        Tray(r,"StudioInventoryFrame",1090,180,470,710);Text(r.Find("InventoryTitle"),1120,197,410,44,30,true);Text(s.pageLabel.transform,1120,240,410,35,20,true);
+        var viewport=Node(r,"StudioOwnedList",1120,281,406,356);var scroll=viewport.GetComponent<ScrollRect>();if(scroll)scroll.enabled=false;
+        var content=Node(viewport,"Items",0,0,406,356);
+        for(int i=0;i<s.inventoryCards.Length;i++)
+        {
+            var c=s.inventoryCards[i];var box=c.preview.transform.parent;box.SetParent(content,false);Place(box,i%2*208,i/2*181,198,170);Plain(box);Tray(box,"ApprovedInventoryCard",0,0,198,170);
+            Place(c.preview.transform,43,16,112,106);Text(c.title.transform,9,128,180,34,17,true);c.detail.gameObject.SetActive(false);Place(c.button.transform,0,0,198,170);var image=c.button.GetComponent<Image>();image.enabled=true;image.color=Color.clear;c.action.gameObject.SetActive(false);
+        }
+        Text(s.selection.transform,1120,698,410,36,19,true);Button(s.previous.transform,1127,655,130);Button(s.next.transform,1393,655,130);
+        Button(s.remove.transform,1128,740,185,"REMOVE ITEM");Button(s.clear.transform,1337,740,185,"CLEAR ROOM");Button(s.save.transform,1150,797,350,"SAVE ROOM",true);
+        Text(s.status.transform,65,877,980,22,15,true);
+        // Retain the existing equip control for scene and event compatibility; card clicks equip directly.
+        var e=Node(r,"StudioEquip",1128,740,185,46.25f);if(!e.GetComponent<Image>())e.gameObject.AddComponent<Image>();if(!e.GetComponent<Button>())e.gameObject.AddComponent<Button>();e.gameObject.SetActive(false);
+    }
+    public static void StudioItem(DecorationStudio s,DecorationItem item,bool equipped)
+    {if(!s.panel.transform.Find("StudioEquip"))Studio(s);s.panel.transform.Find("StudioEquip").gameObject.SetActive(false);}
 }

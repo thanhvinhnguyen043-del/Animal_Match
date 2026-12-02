@@ -5,7 +5,7 @@ using Unity.Services.Leaderboards;
 using UnityEngine;
 using UnityEngine.UI;
 
-public sealed class LeaderboardUI : MonoBehaviour
+public sealed partial class LeaderboardUI : MonoBehaviour
 {
     private ProgressUI progress;
     private GameObject panel;
@@ -52,6 +52,7 @@ public sealed class LeaderboardUI : MonoBehaviour
         progress=GetComponent<ProgressUI>();game=progress.grid.Session;game.GameEnded+=Ended;game.StateChanged+=StateChanged;
         var menu=PrepareSceneView();menu.onClick.RemoveListener(Open);menu.onClick.AddListener(Open);
         PreparePanelSceneView();
+        PrepareReviewedScene();
         BindPanel();
         panel.SetActive(false);
     }
@@ -128,7 +129,7 @@ public sealed class LeaderboardUI : MonoBehaviour
     {
         var root = transform.Find("OnlineLeaderboard");
         panel = root.gameObject;
-        status = root.Find("Status").GetComponent<TextMeshProUGUI>();
+        status = root.Find("ReviewedPage/Status").GetComponent<TextMeshProUGUI>();
         refresh = root.Find("Refresh").GetComponent<Button>();
         refresh.onClick.RemoveListener(Reload);
         refresh.onClick.AddListener(Reload);
@@ -151,6 +152,7 @@ public sealed class LeaderboardUI : MonoBehaviour
     private void SetRow(int index, int rank, string player, string score, bool own)
     {
         var row = rows[index];
+        SetReviewedRow(index,rank,player,score,own);
         row.Rank.text = rank.ToString();
         row.Player.text = player;
         row.Score.text = score;
@@ -191,6 +193,7 @@ public sealed class LeaderboardUI : MonoBehaviour
     {
         if(busy || !panel.activeSelf) return;busy=true;refresh.interactable=false;int token=++request;
         status.text="Connecting...";
+        SetReviewedPersonal(0,"YOUR CAFE","—");
         for (int i = 0; i < rows.Length; i++) SetRow(i, i + 1, "—", "—", false);
         try
         {
@@ -204,6 +207,8 @@ public sealed class LeaderboardUI : MonoBehaviour
                 bool own = entry.PlayerId == AuthenticationService.Instance.PlayerId;
                 SetRow(index++, entry.Rank + 1, own ? name + " (YOU)" : name, entry.Score.ToString("N0"), own);
             }
+            try {var personal=await LeaderboardsService.Instance.GetPlayerScoreAsync(OnlineLeaderboard.BoardId);if(this&&token==request&&panel.activeSelf&&personal!=null)SetReviewedPersonal(personal.Rank+1,"YOUR CAFE",personal.Score.ToString("N0"));}catch(Exception){}
+            if(!this||token!=request||!panel.activeSelf)return;
             status.text=index==0 ? "No scores yet. Win Level 1 to join!" : "Top 10 players - best score per player.\n"+OnlineLeaderboard.Instance.LastStatus;
         }
         catch(Exception) {if(this && token==request) status.text="Could not load the online ranking. Check your connection and try REFRESH.";}

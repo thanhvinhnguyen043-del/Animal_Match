@@ -8,7 +8,7 @@ public static class TabButtonStyle
 
     public static void Apply(Image image)
     {
-        if (!image || UnifiedCafeLayouts.Owns(image.transform)) return;
+        if (!image || UnifiedCafeLayouts.Owns(image.transform) || ReviewedCafeWidgets.Owns(image.transform)) return;
         if (!blue) blue = Resources.Load<Sprite>("TabButtons/Blue");
         if (!green) green = Resources.Load<Sprite>("TabButtons/Green");
         var source = image.sprite;
@@ -75,7 +75,7 @@ public static class TabButtonStyle
             Place(shop.shopStock.transform, 400, 365, 1120, 30);
         }
         var page = root.Find("ActivityHub/ActivityPage");
-        if (page)
+        if (page && !ReviewedCafeWidgets.Owns(page))
         {
             string[] names = {"DAILY", "WEEKLY", "FIRST 7 DAYS", "DAILY GIFTS", "CHECK-IN"};
             for (int i = 0; i < names.Length; i++) Place(page.Find(names[i]), 232 + i * 250, 177, 240, 60);

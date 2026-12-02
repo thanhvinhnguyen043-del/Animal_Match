@@ -181,6 +181,7 @@ public sealed class CafeVictoryUI : MonoBehaviour
             node.gameObject.SetActive(true);
         progress.grid.btnNextLevel.transform.SetAsLastSibling();
         if(!Application.isPlaying) PreparePreviewContent();
+        ApprovedCafeUI.Victory(progress);
     }
 
     private void PreparePreviewContent()

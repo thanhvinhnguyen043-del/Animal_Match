@@ -6,7 +6,12 @@ public sealed class CoffeeLiquidGraphic : MaskableGraphic
 {
     public override Texture mainTexture=>Texture2D.whiteTexture;
     private float level,phase,energy;
-    public void SetLevel(float amount,float time,float impulse) {level=amount;phase=time;energy=impulse;SetVerticesDirty();}
+    public void SetLevel(float amount,float time,float impulse)
+    {
+        bool remainsEmpty = level <= 0 && amount <= 0;
+        level=amount;phase=time;energy=impulse;
+        if (!remainsEmpty) SetVerticesDirty();
+    }
     protected override void OnPopulateMesh(VertexHelper mesh)
     {
         mesh.Clear();if(level<=0)return;var r=rectTransform.rect;float height=Mathf.Lerp(3,r.height-4,level);const int segments=40;

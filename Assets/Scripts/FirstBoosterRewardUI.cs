@@ -260,6 +260,7 @@ public sealed class FirstBoosterRewardUI : MonoBehaviour
         flying.sprite=hero.sprite;
         amount.text=type==BoosterType.Hint ? "+3 HINTS" : "+3 SHUFFLES";
         panel.SetActive(true);
+        CafeSound.Play(CafeSoundCue.BoosterReveal);
         hero.gameObject.SetActive(true);
         // TeachLevel owns the timer pause throughout both the gift and the lesson.
         while(!requested)
@@ -306,6 +307,7 @@ public sealed class FirstBoosterRewardUI : MonoBehaviour
             yield return null;
         }
         padlock.rectTransform.localRotation=Quaternion.identity;
+        CafeSound.Play(CafeSoundCue.BoosterUnlock);
         burst.gameObject.SetActive(true);
         burst.rectTransform.anchorMin=burst.rectTransform.anchorMax=burst.rectTransform.pivot=new Vector2(.5f,.5f);
         burst.rectTransform.anchoredPosition=end;

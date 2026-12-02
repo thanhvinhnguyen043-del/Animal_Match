@@ -34,6 +34,7 @@ public static class DecorationSlots
     }
     public static DecorationSlotAnchor Anchor(string backgroundId,DecorationSlot slot)
     {
+        if(backgroundId=="cafe" && slot==DecorationSlot.Plants)return Default(backgroundId,slot);
         var anchors=EconomyStore.Config.decorationSlots;
         if(anchors!=null) foreach(var anchor in anchors)
             if(anchor.backgroundId==backgroundId && anchor.slot==slot) return anchor;
@@ -42,7 +43,7 @@ public static class DecorationSlots
     public static DecorationSlotAnchor Default(string backgroundId,DecorationSlot slot)
     {
         Vector2 position=new Vector2(.26f,.33f),pivot=new Vector2(.5f,0),size=new Vector2(360,470);
-        if(backgroundId=="cafe" && slot==DecorationSlot.Plants){position=new Vector2(.28f,.23f);size=new Vector2(280,360);}
+        if(backgroundId=="cafe" && slot==DecorationSlot.Plants){position=new Vector2(.28f,.345f);size=new Vector2(280,360);}
         switch(slot)
         {
             case DecorationSlot.Hanging:position=new Vector2(.78f,.97f);pivot=new Vector2(.5f,1);size=new Vector2(600,250);break;

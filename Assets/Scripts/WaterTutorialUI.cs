@@ -16,6 +16,7 @@ public class WaterTutorialUI : MonoBehaviour
 
     private void Start()
     {
+        ReviewedMechanicUI.Water(this);
         game=grid.Session;
         game.LevelStarted+=OnLevelStarted;
         game.StateChanged+=OnStateChanged;
@@ -29,6 +30,8 @@ public class WaterTutorialUI : MonoBehaviour
             if(!tile || tile.currentState!=TileState.Ice) continue;
             var sprite=tile.animalImage.sprite;
             waterAnimal.sprite=normalAnimal.sprite=uncoveredAnimal.sprite=sprite;
+            var reviewed=panel.transform.Find("ReviewedPage");
+            if(reviewed)foreach(var image in reviewed.GetComponentsInChildren<Image>(true))if(image.name=="Animal")image.sprite=sprite;
             resumeTimeScale=Time.timeScale;
             panel.SetActive(true);
             panel.transform.SetAsLastSibling();

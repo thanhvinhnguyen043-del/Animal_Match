@@ -564,6 +564,7 @@ public class GridManager : MonoBehaviour
             Session.Notify("No " + stock + " left. Buy more in the shop from the menu.");
             return false;
         }
+        CafeSound.Play(booster==BoosterType.Hint ? CafeSoundCue.Hint : CafeSoundCue.Shuffle);
         StartCoroutine(BoosterCooldownRoutine());
         return true;
     }

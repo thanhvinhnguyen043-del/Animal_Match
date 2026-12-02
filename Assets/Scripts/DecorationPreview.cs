@@ -45,20 +45,20 @@ public sealed class DecorationPreview : MonoBehaviour
         if(backgroundMode)
         {
             if(studioBackground) {shop.decorations.SelectBackground(backgroundId);Close();return;}
-            if(EconomyStore.Inventory.ownedBackgrounds.Contains(backgroundId)) EconomyStore.TryEquipBackground(backgroundId);
-            else {EconomyStore.TryBuyBackground(backgroundId,out var message);status.text=message;}
+            if(EconomyStore.Inventory.ownedBackgrounds.Contains(backgroundId)) {if(EconomyStore.TryEquipBackground(backgroundId)) CafeSound.Play(CafeSoundCue.Equip);}
+            else {if(EconomyStore.TryBuyBackground(backgroundId,out var message)) CafeSound.Play(CafeSoundCue.Purchase);status.text=message;}
             Refresh();return;
         }
         var item=EconomyStore.FindDecoration(itemId);if(item==null || !item.sprite) return;
         var inventory=EconomyStore.Inventory;
         if(!inventory.ownedDecorations.Contains(itemId))
         {
-            EconomyStore.TryBuyDecoration(itemId,out var message);status.text=message;Refresh();return;
+            if(EconomyStore.TryBuyDecoration(itemId,out var message)) CafeSound.Play(CafeSoundCue.Purchase);status.text=message;Refresh();return;
         }
         var layout=EconomyStore.GetRoomLayout(backgroundId);
         layout.items.RemoveAll(p=>EconomyStore.FindDecoration(p.itemId).slot==item.slot);
         layout.items.Add(EconomyStore.SlotPlacement(itemId,backgroundId));
-        if(EconomyStore.SaveRoomLayout(layout)) status.text="Equipped! Your room is updated everywhere.";
+        if(EconomyStore.SaveRoomLayout(layout)) {CafeSound.Play(CafeSoundCue.Equip);status.text="Equipped! Your room is updated everywhere.";}
         Refresh();
     }
     public void Refresh()
@@ -106,6 +106,7 @@ public sealed class DecorationPreview : MonoBehaviour
             RoomDecorationView.ApplyRect(view.rectTransform,room.rectTransform,definition,backgroundId);
         }
         for(int i=saved.items.Count;i<placed.Count;i++) placed[i].gameObject.SetActive(false);
+        ApprovedCafeUI.Preview(this,backgroundMode,backgroundId,itemId);
         if(highlight)
         {
             highlight.gameObject.SetActive(!backgroundMode);if(backgroundMode) return;

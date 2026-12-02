@@ -6,6 +6,7 @@ using UnityEngine.UI;
 public static class RewardFrameArt
 {
     private static readonly Dictionary<string,Sprite> sprites=new Dictionary<string,Sprite>();
+    public static void ResetSpriteCache() {sprites.Clear();}
     public static Sprite Load(string name)
     {
         if(sprites.TryGetValue(name,out var cached) && cached) return cached;

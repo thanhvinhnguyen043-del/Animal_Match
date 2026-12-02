@@ -56,7 +56,7 @@ public sealed class PlayerAvatarUI : MonoBehaviour
         var image=Art(parent,nodeName,Resources.Load<Sprite>("ActivityIcons/"+(green ? "Primary" : "Secondary")),x,y,w,62);image.preserveAspect=false;image.type=Image.Type.Sliced;image.raycastTarget=true;
         image.pixelsPerUnitMultiplier=image.sprite.rect.height/62;
         var button=image.GetComponent<Button>();if(!button)button=image.gameObject.AddComponent<Button>();button.targetGraphic=image;button.onClick.RemoveAllListeners();button.onClick.AddListener(action);
-        var sound=image.GetComponent<UIButtonClickSound>();if(!sound)sound=image.gameObject.AddComponent<UIButtonClickSound>();sound.clickSound=progress.grid.sfxClick;
+        var sound=image.GetComponent<UIButtonClickSound>();if(!sound)sound=image.gameObject.AddComponent<UIButtonClickSound>();sound.clickSound=progress.grid.sfxClick;sound.Bind();
         Text(image.transform,"Label",caption,10,7,w-20,46,25).color=Color.white;return button;
     }
     private void Compact(Button button)
@@ -99,7 +99,7 @@ public sealed class PlayerAvatarUI : MonoBehaviour
     }
     private void Start()
     {
-        PrepareSceneView();Build();game=progress.grid.Session;
+        PrepareMenuBadge();Build();game=progress.grid.Session;
         var button=progress.ui.mainMenuPanel.Find("PlayerAvatarButton").GetComponent<Button>();
         button.onClick.RemoveListener(Open);button.onClick.AddListener(Open);
         game.StateChanged+=OnState;EconomyStore.InventoryChanged+=InventoryChanged;RefreshPortraits();
@@ -208,7 +208,7 @@ public sealed class PlayerAvatarUI : MonoBehaviour
     private void Save()
     {
         if(!IsOpen) return;
-        if(PlayerAvatarStore.Save(draftCharacter,draftHat)) Close();else notice.text="Unlock this character or headwear first.";
+        if(PlayerAvatarStore.Save(draftCharacter,draftHat)) {CafeSound.Play(CafeSoundCue.Equip);Close();}else notice.text="Unlock this character or headwear first.";
     }
     private void InventoryChanged() {RefreshPortraits();if(IsOpen) Refresh();}
     private void OnState(GameState state) {if(state!=GameState.PlayerProfile && IsOpen) {panel.SetActive(false);RestoreInput();}}

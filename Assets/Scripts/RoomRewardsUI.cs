@@ -126,20 +126,20 @@ public sealed class RoomRewardsUI : MonoBehaviour
                     card.detail.text+=(inventory.ownedDecorations.Contains(id) ? "+ " : "- ")+item.displayName+"\n";
                 }
                 card.detail.text="Collect "+set.itemIds.Length+" matching accessories";card.preview.sprite=sprite;card.preview.enabled=sprite;card.progress.text=value+" / "+set.itemIds.Length+" OWNED";
-                card.action.text=value==set.itemIds.Length ? "COMPLETE" : "BROWSE";card.button.interactable=value<set.itemIds.Length;
+                card.action.text=value==set.itemIds.Length ? "DECORATE" : "COMPLETE SET";card.button.interactable=true;
             }
             else
             {
                 var reward=rewards[index];card.id=reward.id;int value=RoomProgress.Value(reward.goal,inventory);
-                bool earned=inventory.unlockedRoomRewards.Contains(reward.id),owned=string.IsNullOrEmpty(reward.backgroundId) ? inventory.ownedDecorations.Contains(reward.decorationId) : inventory.ownedBackgrounds.Contains(reward.backgroundId);
+                bool earned=value>=reward.target || inventory.unlockedRoomRewards.Contains(reward.id),owned=string.IsNullOrEmpty(reward.backgroundId) ? inventory.ownedDecorations.Contains(reward.decorationId) : inventory.ownedBackgrounds.Contains(reward.backgroundId);
                 card.title.text=reward.title;card.detail.text=reward.Condition;
                 card.detail.rectTransform.sizeDelta=new Vector2(285,95);
                 card.detail.rectTransform.anchoredPosition=new Vector2(225,-65);
                 card.detail.fontSizeMax=24;card.detail.fontSizeMin=16;card.detail.lineSpacing=0;
                 card.preview.sprite=reward.Sprite;card.preview.enabled=reward.Sprite;
-                card.progress.text=(earned ? "UNLOCKED" : owned ? "ALREADY OWNED" : Mathf.Min(value,reward.target)+" / "+reward.target)+(!reward.Sprite ? " - DISPLAY COMING SOON" : "");
-                card.action.text=!reward.Sprite ? "SOON" : owned ? string.IsNullOrEmpty(reward.backgroundId) ? "DECORATE" : inventory.selectedBackground==reward.backgroundId ? "EQUIPPED" : "USE" : "LOCKED";
-                card.button.interactable=owned && reward.Sprite && inventory.selectedBackground!=reward.backgroundId;
+                card.progress.text=(earned ? "UNLOCKED" : Mathf.Min(value,reward.target)+" / "+reward.target)+(!reward.Sprite ? " - DISPLAY COMING SOON" : "");
+                card.action.text=!reward.Sprite ? "SOON" : owned && earned ? "DECORATE" : "COMPLETE GOAL";
+                card.button.interactable=reward.Sprite;
             }
         }
     
@@ -160,10 +160,12 @@ public sealed class RoomRewardsUI : MonoBehaviour
         {
             var set=Array.Find(EconomyStore.Config.roomCollections,c=>c.id==id);if(set==null) return;
             var inventory=EconomyStore.Inventory;string missing=Array.Find(set.itemIds,item=>!inventory.ownedDecorations.Contains(item));
-            Close();shop.Open();shop.ShowDecorations();if(missing!=null) shop.decorations.FocusShopItem(missing);return;
+            Close();if(missing==null){shop.decorations.Open();return;}shop.Open();shop.ShowDecorations();shop.decorations.FocusShopItem(missing);return;
         }
         var reward=Array.Find(EconomyStore.Config.roomRewards,r=>r.id==id);if(reward==null) return;
-        if(!string.IsNullOrEmpty(reward.backgroundId)) {EconomyStore.TryEquipBackground(reward.backgroundId);Close();return;}
+        bool owned=string.IsNullOrEmpty(reward.backgroundId)?EconomyStore.Inventory.ownedDecorations.Contains(reward.decorationId):EconomyStore.Inventory.ownedBackgrounds.Contains(reward.backgroundId);
+        if(!owned || RoomProgress.Value(reward.goal,EconomyStore.Inventory)<reward.target && !EconomyStore.Inventory.unlockedRoomRewards.Contains(reward.id)){Close();shop.GetComponent<ProgressUI>().ui.OpenLevelSelect();return;}
+        if(!string.IsNullOrEmpty(reward.backgroundId)) {if(EconomyStore.TryEquipBackground(reward.backgroundId)) CafeSound.Play(CafeSoundCue.Equip);Close();shop.decorations.Open();return;}
         var definition=EconomyStore.FindDecoration(reward.decorationId);if(definition==null || !definition.sprite) return;
         Close();shop.decorations.Open();shop.decorations.SelectSlot((int)definition.slot);shop.decorations.Place(definition.id);
     }

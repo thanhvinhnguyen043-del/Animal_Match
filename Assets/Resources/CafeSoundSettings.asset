@@ -84,11 +84,11 @@ MonoBehaviour:
     Path: 
   rewardClaim:
     Guid:
-      Data1: 32732348
-      Data2: 1116572475
-      Data3: 416493223
-      Data4: -209617107
-    Path: event:/SFX/SFX_Click
+      Data1: -1132374075
+      Data2: 1145981280
+      Data3: -209304656
+      Data4: 2109967316
+    Path: event:/SFX/SFX_RewardClaim
   purchase:
     Guid:
       Data1: 263891664
@@ -105,8 +105,8 @@ MonoBehaviour:
     Path: event:/SFX/SFX_Click
   point:
     Guid:
-      Data1: 1754616189
-      Data2: 1126296781
-      Data3: 2125519009
-      Data4: -1969614357
-    Path: event:/SFX/SFX_Point
+      Data1: 0
+      Data2: 0
+      Data3: 0
+      Data4: 0
+    Path: 

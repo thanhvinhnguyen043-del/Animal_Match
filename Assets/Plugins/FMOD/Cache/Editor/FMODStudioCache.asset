@@ -15,38 +15,11 @@ MonoBehaviour:
   Path: FMOD_Onet/Audio/Build/Desktop/Master.bank
   Name: Master
   StudioPath: bank:/Master
-  lastModified: 639323613362618018
+  lastModified: 639323688338486639
   FileSizes:
   - Name: Desktop
-    Value: 3026752
+    Value: 3051072
   Exists: 1
---- !u!114 &-7511791481408963523
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/SFX/SFX_Point
-  m_EditorClassIdentifier: 
-  Path: event:/SFX/SFX_Point
-  Guid:
-    Data1: 1754616189
-    Data2: 1126296781
-    Data3: 2125519009
-    Data4: -1969614357
-  Banks:
-  - {fileID: -8390065949755268116}
-  IsStream: 0
-  Is3D: 0
-  IsOneShot: 1
-  Parameters: []
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 0
 --- !u!114 &-6704990284159003203
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -119,6 +92,33 @@ MonoBehaviour:
     Data2: 1116572475
     Data3: 416493223
     Data4: -209617107
+  Banks:
+  - {fileID: -8390065949755268116}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
+--- !u!114 &-4520873687038040403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/SFX/SFX_RewardClaim
+  m_EditorClassIdentifier: 
+  Path: event:/SFX/SFX_RewardClaim
+  Guid:
+    Data1: -1132374075
+    Data2: 1145981280
+    Data3: -209304656
+    Data4: 2109967316
   Banks:
   - {fileID: -8390065949755268116}
   IsStream: 0
@@ -293,14 +293,14 @@ MonoBehaviour:
   - {fileID: 6105865067672311787}
   - {fileID: -840797519701527313}
   - {fileID: 7944664675473408157}
-  - {fileID: -7511791481408963523}
+  - {fileID: -4520873687038040403}
   EditorParameters: []
   MasterBanks:
   - {fileID: -8390065949755268116}
   StringsBanks:
   - {fileID: 1018983994796239111}
   cacheVersion: 131860
-  cacheTime: 639323613362638015
+  cacheTime: 639323688338506661
   SerializableEventsDict:
   - key: event:/SFX/SFX_Match
     index: 0
@@ -330,7 +330,7 @@ MonoBehaviour:
     index: 12
   - key: event:/SFX/SFX_CoffeePour
     index: 13
-  - key: event:/SFX/SFX_Point
+  - key: event:/SFX/SFX_RewardClaim
     index: 14
 --- !u!114 &966253889324121718
 MonoBehaviour:
@@ -374,10 +374,10 @@ MonoBehaviour:
   Path: FMOD_Onet/Audio/Build/Desktop/Master.strings.bank
   Name: Master.strings
   StudioPath: bank:/Master.strings
-  lastModified: 639323613362638015
+  lastModified: 639323688338506661
   FileSizes:
   - Name: Desktop
-    Value: 1480
+    Value: 1474
   Exists: 1
 --- !u!114 &2148677816773044186
 MonoBehaviour:

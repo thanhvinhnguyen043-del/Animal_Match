@@ -12,27 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 81956123fd654a56b774de3f99254303, type: 3}
   m_Name: CafeSoundSettings
   m_EditorClassIdentifier: 
-  coffeeSplash:
-    Guid:
-      Data1: 0
-      Data2: 0
-      Data3: 0
-      Data4: 0
-    Path: 
   coffeeCollect:
     Guid:
-      Data1: 32732348
-      Data2: 1116572475
-      Data3: 416493223
-      Data4: -209617107
-    Path: event:/SFX/SFX_Click
-  machineBrew:
-    Guid:
-      Data1: 0
-      Data2: 0
-      Data3: 0
-      Data4: 0
-    Path: 
+      Data1: -1522756639
+      Data2: 1205409478
+      Data3: 982913670
+      Data4: 457450377
+    Path: event:/SFX/SFX_CoffeeCollect
   coffeePour:
     Guid:
       Data1: 16168675
@@ -49,18 +35,18 @@ MonoBehaviour:
     Path: event:/SFX/SFX_MedalEarned
   hint:
     Guid:
-      Data1: 32732348
-      Data2: 1116572475
-      Data3: 416493223
-      Data4: -209617107
-    Path: event:/SFX/SFX_Click
+      Data1: -1462774837
+      Data2: 1261323123
+      Data3: 58259587
+      Data4: 1468471163
+    Path: event:/SFX/SFX_Hint
   shuffle:
     Guid:
-      Data1: 32732348
-      Data2: 1116572475
-      Data3: 416493223
-      Data4: -209617107
-    Path: event:/SFX/SFX_Click
+      Data1: -39935557
+      Data2: 1183059659
+      Data3: 148807321
+      Data4: -738250177
+    Path: event:/SFX/SFX_Shuffle
   boosterReveal:
     Guid:
       Data1: 1912901141
@@ -68,20 +54,13 @@ MonoBehaviour:
       Data3: -312898918
       Data4: -951625302
     Path: event:/SFX/SFX_BoosterReveal
-  boosterUnlock:
-    Guid:
-      Data1: 0
-      Data2: 0
-      Data3: 0
-      Data4: 0
-    Path: 
   lowTime:
     Guid:
-      Data1: 0
-      Data2: 0
-      Data3: 0
-      Data4: 0
-    Path: 
+      Data1: 706580806
+      Data2: 1284120164
+      Data3: 508340389
+      Data4: 24608943
+    Path: event:/SFX/SFX_LowTime
   rewardClaim:
     Guid:
       Data1: -1132374075
@@ -103,10 +82,3 @@ MonoBehaviour:
       Data3: 416493223
       Data4: -209617107
     Path: event:/SFX/SFX_Click
-  point:
-    Guid:
-      Data1: 0
-      Data2: 0
-      Data3: 0
-      Data4: 0
-    Path: 

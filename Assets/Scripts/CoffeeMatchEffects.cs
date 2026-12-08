@@ -87,7 +87,6 @@ public sealed class CoffeeMatchEffects : MonoBehaviour
     {
         if(!pourGraphic) PreparePour();
         pouring=true;
-        CafeSound.Play(CafeSoundCue.MachineBrew);
         displayed=100;
         caption.text="BREWING YOUR CUP...";
         float age=0;
@@ -131,7 +130,7 @@ public sealed class CoffeeMatchEffects : MonoBehaviour
         pourGraphic.gameObject.SetActive(false);
     }
 
-    private void Match(int points,float bonus,Vector2 position) {CafeSound.Play(CafeSoundCue.CoffeeSplash);bursts.Enqueue(new Burst {world=grid.boardContainer.TransformPoint(position)});}
+    private void Match(int points,float bonus,Vector2 position) {bursts.Enqueue(new Burst {world=grid.boardContainer.TransformPoint(position)});}
     private Vector2 Destination()
     {
         var r=liquid.rectTransform;return layer.InverseTransformPoint(r.TransformPoint(new Vector3(r.rect.width*.5f,r.rect.yMin+r.rect.height*Mathf.Lerp(.08f,.95f,shown),0)));

@@ -307,7 +307,6 @@ public sealed class FirstBoosterRewardUI : MonoBehaviour
             yield return null;
         }
         padlock.rectTransform.localRotation=Quaternion.identity;
-        CafeSound.Play(CafeSoundCue.BoosterUnlock);
         burst.gameObject.SetActive(true);
         burst.rectTransform.anchorMin=burst.rectTransform.anchorMax=burst.rectTransform.pivot=new Vector2(.5f,.5f);
         burst.rectTransform.anchoredPosition=end;

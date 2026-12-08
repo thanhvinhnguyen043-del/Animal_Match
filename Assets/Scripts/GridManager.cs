@@ -218,6 +218,7 @@ public class GridManager : MonoBehaviour
     }
 
     public bool TutorialBoardBusy => BoardBusy || isBoosterCooldown;
+    public bool CanSelectTiles => !isGameOver && !BoardBusy;
 
     public void PracticeBooster(BoosterType booster)
     {
@@ -762,8 +763,14 @@ public class GridManager : MonoBehaviour
     private System.Collections.IEnumerator CheckBoardAfterMovement(int revision)
     {
         yield return new WaitForSeconds(Mathf.Max(fallTime,.5f)+.15f);
+        // Never judge a transient board while falling, auto-matching or teaching.
+        while(revision==boardRevision && (Session.State==GameState.Playing || Session.State==GameState.Paused) &&
+            (BoardBusy || autoChainCoroutine!=null || Session.State==GameState.Paused || Session.TutorialTimerPaused))
+            yield return null;
         boardCheckCoroutine=null;
-        if(revision==boardRevision && autoChainCoroutine==null && !isGameOver) CheckBoardAvailability();
+        if(revision==boardRevision && !isGameOver && Session.State==GameState.Playing &&
+            totalTilesRemaining>0 && !CheckBoardAvailability())
+            Session.Finish(false,LevelFailureReason.NoMoreMoves);
     }
 
     private void OnDestroy()

@@ -175,9 +175,8 @@ public class DecorationStudio : MonoBehaviour
             if(index>=owned.Count) continue;
             var item=owned[index];bool isPlaced=draft.items.Exists(p=>p.itemId==item.id);
             card.preview.sprite=item.sprite;card.preview.enabled=item.sprite;card.title.text=item.displayName;card.detail.text=item.sprite ? item.skin+(isPlaced ? " / EQUIPPED" : "") : "DISPLAY COMING SOON";
+            UnifiedCafeLayouts.StudioInventoryCard(card,isPlaced);
             card.action.text=!item.sprite ? "COLLECTED" : isPlaced ? "REMOVE" : "EQUIP";card.button.interactable=item.sprite;
-            var frame=card.preview.transform.parent.Find("ApprovedInventoryCard");if(frame)RewardFrameArt.Apply(frame.GetComponent<Image>(),isPlaced?"Ready":"Common");
-            var marker=UnifiedCafeLayouts.Label(card.preview.transform.parent,"ApprovedEquipped",isPlaced?"EQUIPPED":"",10,2,178,22,13,true);marker.gameObject.SetActive(isPlaced);
         }
         pageLabel.text=DecorationSlots.Label(selectedSlot)+" / "+owned.Count+" OWNED / "+(inventoryPage+1)+" OF "+pages;
         if(owned.Count==0) status.text="No owned items for this area. Visit ACCESSORIES in Shop.";

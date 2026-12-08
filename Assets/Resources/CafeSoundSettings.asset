@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   coffeeSplash:
     Guid:
-      Data1: 32732348
-      Data2: 1116572475
-      Data3: 416493223
-      Data4: -209617107
-    Path: event:/SFX/SFX_Click
+      Data1: 0
+      Data2: 0
+      Data3: 0
+      Data4: 0
+    Path: 
   coffeeCollect:
     Guid:
       Data1: 32732348
@@ -28,25 +28,25 @@ MonoBehaviour:
     Path: event:/SFX/SFX_Click
   machineBrew:
     Guid:
-      Data1: 32732348
-      Data2: 1116572475
-      Data3: 416493223
-      Data4: -209617107
-    Path: event:/SFX/SFX_Click
+      Data1: 0
+      Data2: 0
+      Data3: 0
+      Data4: 0
+    Path: 
   coffeePour:
     Guid:
-      Data1: 32732348
-      Data2: 1116572475
-      Data3: 416493223
-      Data4: -209617107
-    Path: event:/SFX/SFX_Click
+      Data1: 16168675
+      Data2: 1078233864
+      Data3: -411291989
+      Data4: 781492549
+    Path: event:/SFX/SFX_CoffeePour
   medalEarned:
     Guid:
-      Data1: 32732348
-      Data2: 1116572475
-      Data3: 416493223
-      Data4: -209617107
-    Path: event:/SFX/SFX_Click
+      Data1: -679414949
+      Data2: 1288817004
+      Data3: 1057998492
+      Data4: 417797081
+    Path: event:/SFX/SFX_MedalEarned
   hint:
     Guid:
       Data1: 32732348
@@ -63,25 +63,25 @@ MonoBehaviour:
     Path: event:/SFX/SFX_Click
   boosterReveal:
     Guid:
-      Data1: 32732348
-      Data2: 1116572475
-      Data3: 416493223
-      Data4: -209617107
-    Path: event:/SFX/SFX_Click
+      Data1: 1912901141
+      Data2: 1232592822
+      Data3: -312898918
+      Data4: -951625302
+    Path: event:/SFX/SFX_BoosterReveal
   boosterUnlock:
     Guid:
-      Data1: 32732348
-      Data2: 1116572475
-      Data3: 416493223
-      Data4: -209617107
-    Path: event:/SFX/SFX_Click
+      Data1: 0
+      Data2: 0
+      Data3: 0
+      Data4: 0
+    Path: 
   lowTime:
     Guid:
-      Data1: 32732348
-      Data2: 1116572475
-      Data3: 416493223
-      Data4: -209617107
-    Path: event:/SFX/SFX_Click
+      Data1: 0
+      Data2: 0
+      Data3: 0
+      Data4: 0
+    Path: 
   rewardClaim:
     Guid:
       Data1: 32732348
@@ -91,11 +91,11 @@ MonoBehaviour:
     Path: event:/SFX/SFX_Click
   purchase:
     Guid:
-      Data1: 32732348
-      Data2: 1116572475
-      Data3: 416493223
-      Data4: -209617107
-    Path: event:/SFX/SFX_Click
+      Data1: 263891664
+      Data2: 1082325528
+      Data3: 1428007310
+      Data4: 592929923
+    Path: event:/SFX/SFX_Purchase
   equip:
     Guid:
       Data1: 32732348
@@ -103,3 +103,10 @@ MonoBehaviour:
       Data3: 416493223
       Data4: -209617107
     Path: event:/SFX/SFX_Click
+  point:
+    Guid:
+      Data1: 1754616189
+      Data2: 1126296781
+      Data3: 2125519009
+      Data4: -1969614357
+    Path: event:/SFX/SFX_Point

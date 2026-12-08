@@ -5,7 +5,7 @@ using UnityEngine.UI;
 // Native, editable counterparts of the approved 1600 x 900 SVG review layouts.
 public static class UnifiedCafeLayouts
 {
-    public const float AchievementRowHeight=112;
+    public const float AchievementRowHeight=148;
     public static readonly Color Cocoa=new Color(.39f,.22f,.12f);
     public static bool Owns(Transform node)
     {for(var p=node;p;p=p.parent)if(p.Find("UnifiedShopTray")||p.Find("UnifiedAchievementTray")||p.Find("UnifiedRoomTray")||p.Find("UnifiedWardrobeTray")||p.Find("UnifiedStudioTray"))return true;return false;}
@@ -47,7 +47,7 @@ public static class UnifiedCafeLayouts
     public static void Frame(Transform t,string art)
     {if(!t)return;t.gameObject.SetActive(true);Place(t,25,96,1550,775);var i=CafeFrameLayouts.Panel(t,art);i.gameObject.SetActive(true);i.enabled=true;i.type=Image.Type.Simple;i.preserveAspect=true;}
     public static void Header(Transform root,string art,string title,string caption,float width=560)
-    {var t=root.Find(art);Place(t,800-width/2,-10,width,width/3);if(t){var i=t.GetComponent<Image>();i.sprite=Sprite("Panel__Header");i.type=Image.Type.Simple;i.preserveAspect=true;}var l=root.Find(title);Text(l,800-width*.4f,width/6-39,width*.8f,58,34,true);if(l){var text=l.GetComponent<TextMeshProUGUI>();text.text=caption;Style(text,34,true,true);}}
+    {var t=root.Find(art);Place(t,800-width/2,-10,width,width/3);if(t){var i=t.GetComponent<Image>();i.sprite=Sprite("Panel__Header");i.type=Image.Type.Simple;i.preserveAspect=true;}var l=root.Find(title);Text(l,800-width*.4f,width/6-39,width*.8f,66,39,true);if(l){var text=l.GetComponent<TextMeshProUGUI>();text.text=caption;Style(text,39,true,true);}}
     public static void Line(Transform p,string n,float x,float y,float w,float h)
     {var i=Art(p,n,null,x,y,w,h);i.color=new Color(.80f,.65f,.43f,.7f);i.preserveAspect=false;}
     public static void Currency(Transform root,float x=1380,float y=32)
@@ -91,24 +91,7 @@ public static class UnifiedCafeLayouts
     {if(old&&old.transform.IsChildOf(r))old.gameObject.SetActive(false);Capsule(Art(r,"Approved"+name+"Counter",Sprite("Plate__Status"),x,28,140,50));Art(r,"Approved"+name+"Icon",Sprite("Icon__"+name),x-10,17,70,70);Label(r,"Approved"+name+"Value",value.ToString(),x+62,33,76,36,25,true);}
     public static void Achievements(ProgressUI p)
     {
-        if(!p.achievementScroll)return;var r=p.panel.transform.Find("Popup");Place(r,0,0,1600,900);Frame(r.Find("Frame"),"Achievements");Header(r,"Header","Title","ACHIEVEMENTS",740);IconButton(p.closeButton.transform,"Back",28,22,72);
-        Tray(r,"UnifiedAchievementTray",139,302,1322,373);Text(p.summary.transform,300,215,1000,34,22,true);
-        string[] captions={"ALL","MEDALS","COMBOS","PLAY","COLLECTION","READY"};for(int i=0;i<p.filters.Length;i++)Button(p.filters[i].transform,159+i*214,255,205,captions[i]);
-        Place(p.achievementScroll.viewport,150,315,1284,350);p.achievementScroll.horizontal=false;p.achievementScroll.vertical=true;p.achievementScroll.movementType=ScrollRect.MovementType.Clamped;p.achievementScroll.scrollSensitivity=45;
-        CafeUIDetailArt.AchievementScroll(p.achievementScroll,r);
-        var content=p.achievementScroll.content;var pos=content.anchoredPosition;float height=Mathf.Max(350,content.rect.height/1.2f);Place(content,0,0,1284,height);content.anchoredPosition=new Vector2(0,pos.y);
-        for(int i=0;i<p.cards.Length;i++)
-        {
-            var c=p.cards[i];Place(c.root.transform,0,i*112,1267,100);Plain(c.root.transform);Tray(c.root.transform,"ApprovedRowFrame",0,0,1267,100);
-            Place(c.icon.transform,17,10,85,80);Text(c.title.transform,130,10,630,31,24);Text(c.description.transform,130,40,630,29,19);
-            Text(c.progress.transform,620,64,140,28,19,true);Text(c.reward.transform,780,19,225,62,18,true);Place(c.fill.transform.parent,130,83,420,8);Button(c.button.transform,1025,25,210);
-        }
-        Tray(r,"ApprovedBonusFrame",160,690,1274,130);Art(r,"BonusChestArt",Resources.Load<Sprite>("ActivityIcons/Chest"),182,698,110,112);
-        Place(p.milestoneButton.transform,320,699,1086,104);var img=p.milestoneButton.GetComponent<Image>();if(img)img.color=Color.clear;
-        Text(p.milestoneLabel.transform,0,3,735,43,29);Text(p.milestoneProgress.transform,0,52,735,43,20);
-        var a=Art(p.milestoneButton.transform,"UnifiedChestAction",Resources.Load<Sprite>("TabButtons/Blue"),825,21,231,58);a.raycastTarget=false;p.milestoneButton.targetGraphic=a;
-        var l=Label(p.milestoneButton.transform,"UnifiedChestActionLabel","CLAIM CHEST",825,21,231,58,21,true);Style(l,21,true,true);
-        Text(p.notice.transform,300,826,1000,30,18,true);p.previousButton.gameObject.SetActive(false);p.nextButton.gameObject.SetActive(false);p.pageLabel.gameObject.SetActive(false);
+        AchievementReviewLayout.Apply(p);
     }
     public static void Rooms(RoomRewardsUI p)
     {
@@ -157,7 +140,7 @@ public static class UnifiedCafeLayouts
         for(int i=0;i<s.inventoryCards.Length;i++)
         {
             var c=s.inventoryCards[i];var box=c.preview.transform.parent;box.SetParent(content,false);Place(box,i%2*208,i/2*181,198,170);Plain(box);Tray(box,"ApprovedInventoryCard",0,0,198,170);
-            Place(c.preview.transform,43,16,112,106);Text(c.title.transform,9,128,180,34,17,true);c.detail.gameObject.SetActive(false);Place(c.button.transform,0,0,198,170);var image=c.button.GetComponent<Image>();image.enabled=true;image.color=Color.clear;c.action.gameObject.SetActive(false);
+            StudioInventoryCard(c);c.detail.gameObject.SetActive(false);Place(c.button.transform,0,0,198,170);var image=c.button.GetComponent<Image>();image.enabled=true;image.color=Color.clear;c.action.gameObject.SetActive(false);
         }
         Text(s.selection.transform,1120,698,410,36,19,true);Button(s.previous.transform,1127,655,130);Button(s.next.transform,1393,655,130);
         Button(s.remove.transform,1128,740,185,"REMOVE ITEM");Button(s.clear.transform,1337,740,185,"CLEAR ROOM");Button(s.save.transform,1150,797,350,"SAVE ROOM",true);
@@ -167,4 +150,24 @@ public static class UnifiedCafeLayouts
     }
     public static void StudioItem(DecorationStudio s,DecorationItem item,bool equipped)
     {if(!s.panel.transform.Find("StudioEquip"))Studio(s);s.panel.transform.Find("StudioEquip").gameObject.SetActive(false);}
+    public static void StudioInventoryCard(DecorationCard card,bool selected=false)
+    {
+        // Only the Decorate inventory uses icon-only cards; Shop keeps its names.
+        card.title.gameObject.SetActive(false);
+        Place(card.preview.transform,37,25,124,120);
+        card.preview.preserveAspect=true;
+        var frame=card.preview.transform.parent.Find("ApprovedInventoryCard");
+        if(frame){
+            var image=frame.GetComponent<Image>();RewardFrameArt.Apply(image,"Common");
+            image.pixelsPerUnitMultiplier=7;
+            var oldOutline=frame.GetComponent<Outline>();if(oldOutline)oldOutline.enabled=false;
+            // A UI Outline multiplies the brown frame texture. Keep the bright
+            // selection rim independent so it retains its cream-gold color.
+            var glowRect=Node(frame.parent,"StudioSelectionGlow",-5,-5,208,180);
+            var glow=glowRect.GetComponent<RoundedImage>();if(!glow)glow=glowRect.gameObject.AddComponent<RoundedImage>();
+            glow.color=new Color(1,.9f,.52f,1);glow.cornerRadius=42;glow.raycastTarget=false;
+            frame.SetAsFirstSibling();glowRect.SetAsFirstSibling();glow.gameObject.SetActive(selected);
+        }
+        Hide(card.preview.transform.parent,"ApprovedEquipped");
+    }
 }

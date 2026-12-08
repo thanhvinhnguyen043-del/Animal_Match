@@ -14,9 +14,10 @@ public sealed class GameplayCompanionUI : MonoBehaviour
     private Coroutine talking;
     private Sprite trackSprite,fillSprite;
     private RectTransform motion;
-    private Vector2 restPosition;
-    private float idleClock,celebration=-1,celebrationLength;
-    private int hops;
+    [SerializeField] private Animator companionAnimator;
+    [SerializeField] private RuntimeAnimatorController companionController;
+    private static readonly int ComboAnimation=Animator.StringToHash("Combo");
+    private static readonly int BigComboAnimation=Animator.StringToHash("BigCombo");
     private RectTransform Rect(Transform parent,string name,float x,float y,float w,float h)
     {
         var rect=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();rect.SetParent(parent,false);GameplayHudStyle.Place(rect,x,y,w,h);return rect;
@@ -30,6 +31,7 @@ public sealed class GameplayCompanionUI : MonoBehaviour
         PrepareSceneView();
         game=progress.grid.Session;
         RefreshCharacter();game.MatchResolved+=Match;game.StateChanged+=StateChanged;game.LevelStarted+=ResetCompanion;EconomyStore.InventoryChanged+=RefreshCharacter;
+        StateChanged(game.State);
     }
     public void PrepareSceneView()
     {
@@ -37,13 +39,14 @@ public sealed class GameplayCompanionUI : MonoBehaviour
         var saved=progress.ui.gameplayPanel.Find("CompanionMotion");
         if(saved)
         {
-            motion=(RectTransform)saved;restPosition=motion.anchoredPosition;
-            character=motion.Find("PlayerCompanion").GetComponent<Image>();
-            hat=motion.Find("CompanionHeadwear").GetComponent<Image>();
+            motion=(RectTransform)saved;
+            var animated=motion.Find("CompanionAnimation");
+            character=(animated?animated:motion).Find("PlayerCompanion").GetComponent<Image>();
+            hat=(animated?animated:motion).Find("CompanionHeadwear").GetComponent<Image>();
             bubble=progress.ui.gameplayPanel.Find("CompanionSpeech").gameObject;
             speech=bubble.transform.Find("Words").GetComponent<TextMeshProUGUI>();
             bubble.SetActive(false);
-            PreparePedestal();
+            PreparePedestal();PrepareAnimator();
             return;
         }
         ArrangeProgress();
@@ -53,7 +56,7 @@ public sealed class GameplayCompanionUI : MonoBehaviour
             GameplayHudStyle.Place(progress.grid.comboText.rectTransform,45,505,300,95);progress.grid.comboText.fontSizeMax=35;progress.grid.comboText.alignment=TextAlignmentOptions.Center;
         }
         motion=Rect(root,"CompanionMotion",1490,485,370,440);
-        motion.pivot=new Vector2(.5f,0);motion.anchoredPosition+=new Vector2(185,-440);restPosition=motion.anchoredPosition;
+        motion.pivot=new Vector2(.5f,0);motion.anchoredPosition+=new Vector2(185,-440);
         character=Art(motion,"PlayerCompanion",0,0,370,440);
         hat=Art(motion,"CompanionHeadwear",80,10,210,135);
         var panel=Art(root,"CompanionSpeech",1475,390,380,122);CafeComponentArt.Apply(panel,"Combo_Speech_Bubble");bubble=panel.gameObject;
@@ -61,7 +64,24 @@ public sealed class GameplayCompanionUI : MonoBehaviour
         speech.color=new Color(.35f,.18f,.08f);speech.alignment=TextAlignmentOptions.Center;speech.fontSizeMax=38;speech.fontSizeMin=25;speech.enableAutoSizing=true;speech.raycastTarget=false;
         character.sprite=Resources.Load<Sprite>("PlayerAvatars/Fox");hat.enabled=false;
         bubble.SetActive(false);
-        PreparePedestal();
+        PreparePedestal();PrepareAnimator();
+    }
+
+    private void PrepareAnimator()
+    {
+        var animated=motion.Find("CompanionAnimation") as RectTransform;
+        if(!animated){
+            animated=new GameObject("CompanionAnimation",typeof(RectTransform)).GetComponent<RectTransform>();
+            animated.SetParent(motion,false);animated.anchorMin=Vector2.zero;animated.anchorMax=Vector2.one;
+            animated.pivot=new Vector2(.5f,0);animated.offsetMin=animated.offsetMax=Vector2.zero;
+            character.transform.SetParent(animated,false);hat.transform.SetParent(animated,false);
+        }
+        companionAnimator=animated.GetComponent<Animator>();if(!companionAnimator)companionAnimator=animated.gameObject.AddComponent<Animator>();
+        if(!companionController)companionController=companionAnimator.runtimeAnimatorController;
+        if(companionController && companionAnimator.runtimeAnimatorController!=companionController)
+            companionAnimator.runtimeAnimatorController=companionController;
+        companionAnimator.applyRootMotion=false;companionAnimator.cullingMode=AnimatorCullingMode.AlwaysAnimate;
+        companionAnimator.updateMode=AnimatorUpdateMode.Normal;
     }
 
     private void PreparePedestal()
@@ -109,7 +129,10 @@ public sealed class GameplayCompanionUI : MonoBehaviour
     private void Match(int points,float bonus,Vector2 position)
     {
         string word=CacaoUIController.ComboPraiseWord(game.Combo);if(word==null) return;
-        celebration=0;hops=game.Combo>=8 ? 2 : 1;celebrationLength=hops==2 ? 1.25f : .9f;
+        if(companionAnimator){
+            companionAnimator.ResetTrigger(ComboAnimation);companionAnimator.ResetTrigger(BigComboAnimation);
+            companionAnimator.SetTrigger(game.Combo>=8?BigComboAnimation:ComboAnimation);
+        }
         HideSpeech();speech.text=word;bubble.SetActive(true);talking=StartCoroutine(Speak());
     }
     private IEnumerator Speak()
@@ -121,45 +144,17 @@ public sealed class GameplayCompanionUI : MonoBehaviour
         }
         talking=null;bubble.SetActive(false);
     }
-    private void Update()
-    {
-        if(!motion || !game || game.State!=GameState.Playing) return;
-        float dt=Mathf.Min(Time.deltaTime,.05f);idleClock+=dt;
-        float y=0,angle=0,sx=1,sy=1;
-        if(celebration>=0)
-        {
-            celebration+=dt;float t=Mathf.Clamp01(celebration/celebrationLength);
-            if(t<.14f)
-            {
-                float squash=Mathf.Sin(t/.14f*Mathf.PI*.5f);sx+=.055f*squash;sy-=.055f*squash;
-            }
-            else if(t<.8f)
-            {
-                float jump=(t-.14f)/.66f;float arc=Mathf.Abs(Mathf.Sin(jump*Mathf.PI*hops));
-                y=arc*(hops==2 ? 34 : 26);sx-=arc*.025f;sy+=arc*.035f;
-                angle=Mathf.Sin(jump*Mathf.PI*2)*5;
-            }
-            else
-            {
-                float land=(t-.8f)/.2f;float squash=Mathf.Sin(land*Mathf.PI)*(1-land);sx+=squash*.06f;sy-=squash*.06f;
-            }
-            if(t>=1) celebration=-1;
-        }
-        else
-        {
-            float breath=Mathf.Sin(idleClock*2.1f);sx=1-breath*.003f;sy=1+breath*.006f;
-            float gesture=idleClock%7.5f;
-            if(gesture>6) {float t=(gesture-6)/1.5f;angle=Mathf.Sin(t*Mathf.PI*2)*2.5f*Mathf.Sin(t*Mathf.PI);y=Mathf.Sin(t*Mathf.PI)*2;}
-        }
-        motion.anchoredPosition=restPosition+Vector2.up*y;motion.localScale=new Vector3(sx,sy,1);motion.localRotation=Quaternion.Euler(0,0,angle);
-    }
     private void ResetCompanion()
     {
-        HideSpeech();idleClock=0;celebration=-1;
-        if(motion) {motion.anchoredPosition=restPosition;motion.localScale=Vector3.one;motion.localRotation=Quaternion.identity;}
+        HideSpeech();
+        if(!companionAnimator)return;
+        companionAnimator.ResetTrigger(ComboAnimation);companionAnimator.ResetTrigger(BigComboAnimation);
+        if(companionAnimator.isActiveAndEnabled && companionAnimator.isInitialized){companionAnimator.Play("Idle",0,0);companionAnimator.Update(0);}
+        companionAnimator.speed=game && game.State==GameState.Playing?1:0;
     }
     private void StateChanged(GameState state)
     {
+        if(companionAnimator)companionAnimator.speed=state==GameState.Playing?1:0;
         if(state==GameState.Paused) HideSpeech();else if(state!=GameState.Playing) ResetCompanion();
     }
     private void HideSpeech() {if(talking!=null) StopCoroutine(talking);talking=null;if(bubble) bubble.SetActive(false);}

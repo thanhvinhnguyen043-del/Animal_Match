@@ -8,6 +8,7 @@ public class InventoryAdminWindow : EditorWindow
     [SerializeField] private int hintAmount=10;
     [SerializeField] private int shuffleAmount=10;
     private string lastAction;
+    private Vector2 scroll;
 
     [InitializeOnLoadMethod]
     private static void ProcessPendingBackgroundReset()
@@ -27,14 +28,19 @@ public class InventoryAdminWindow : EditorWindow
     public static void Open()
     {
         var window=GetWindow<InventoryAdminWindow>("Inventory Admin");
-        window.minSize=new Vector2(440,390);
+        window.minSize=new Vector2(440,550);
     }
 
-    private void OnEnable() { EconomyStore.InventoryChanged+=Repaint; }
+    private void OnEnable() { minSize=new Vector2(440,550);EconomyStore.InventoryChanged+=Repaint; }
     private void OnDisable() { EconomyStore.InventoryChanged-=Repaint; }
     private void OnInspectorUpdate() { Repaint(); }
 
     private void OnGUI()
+    {
+        scroll=EditorGUILayout.BeginScrollView(scroll);
+        try{DrawGUI();}finally{EditorGUILayout.EndScrollView();}
+    }
+    private void DrawGUI()
     {
         EditorGUILayout.Space(12);
         EditorGUILayout.LabelField("Inventory Admin",EditorStyles.boldLabel);
@@ -54,13 +60,19 @@ public class InventoryAdminWindow : EditorWindow
             DrawResource("Hint",inventory.hints,ref hintAmount,1);
             DrawResource("Shuffle",inventory.shuffles,ref shuffleAmount,2);
             EditorGUILayout.Space(10);
-            EditorGUILayout.LabelField("Background demo",EditorStyles.boldLabel);
-            EditorGUILayout.LabelField("Reset purchased backgrounds to buy them again.");
-            EditorGUILayout.LabelField("Coins, boosters and level progress are kept.");
-            if(GUILayout.Button("Reset purchased backgrounds"))
+            EditorGUILayout.LabelField("New game reset",EditorStyles.boldLabel);
+            EditorGUILayout.HelpBox("Reset coins, boosters, ALL purchases, room layouts, characters, fashion, claimed rewards, achievements, level progress and tutorials. Audio settings are kept. This affects local game data only.",MessageType.Warning);
+            bool cannotReset=EditorApplication.isPlayingOrWillChangePlaymode || OnlineLeaderboard.Instance.IsUploading;
+            if(cannotReset)EditorGUILayout.HelpBox("Stop Play Mode and wait for score synchronization to finish before resetting.",MessageType.Info);
+            using(new EditorGUI.DisabledScope(cannotReset))
             {
-                EconomyStore.AdminResetBackgrounds();
-                lastAction="Purchased backgrounds reset. Default background equipped. Saved.";
+                if(GUILayout.Button("Reset ALL local game data",GUILayout.Height(32)) &&
+                    EditorUtility.DisplayDialog("Reset to a new game?","This removes all local purchases, progress and claimed rewards. The game will start again at Level 1 with its default inventory. This cannot be undone.","Reset all game data","Cancel"))
+                {
+                    EconomyStore.AdminResetAllProgress();
+                    lastAction="Reset complete. All purchases and progress cleared. Level 1 and default inventory restored. Press Play to start fresh.";
+                    Repaint();
+                }
             }
         }
         EditorGUILayout.Space(10);

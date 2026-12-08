@@ -5,7 +5,7 @@ using UnityEngine;
 public enum CafeSoundCue
 {
     CoffeeSplash, CoffeeCollect, MachineBrew, CoffeePour, MedalEarned,
-    Hint, Shuffle, BoosterReveal, BoosterUnlock, RewardClaim, Purchase, Equip, LowTime
+    Hint, Shuffle, BoosterReveal, BoosterUnlock, RewardClaim, Purchase, Equip, LowTime, Point
 }
 
 // One shared asset: changing an event here updates every scene using the cue.
@@ -34,6 +34,8 @@ public sealed class CafeSoundSettings : ScriptableObject
     public EventReference rewardClaim;
     public EventReference purchase;
     public EventReference equip;
+    [Header("UI hover")]
+    public EventReference point;
 
     public EventReference Resolve(CafeSoundCue cue)
     {
@@ -52,6 +54,7 @@ public sealed class CafeSoundSettings : ScriptableObject
             case CafeSoundCue.Purchase: return purchase;
             case CafeSoundCue.Equip: return equip;
             case CafeSoundCue.LowTime: return lowTime;
+            case CafeSoundCue.Point: return point;
             default: return default;
         }
     }

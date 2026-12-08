@@ -3,6 +3,14 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public enum BoosterType { Hint, Shuffle }
+public readonly struct PurchaseReceipt
+{
+    public readonly string name;
+    public readonly Sprite sprite;
+    public readonly bool background;
+    public PurchaseReceipt(string name,Sprite sprite,bool background=false)
+    {this.name=name;this.sprite=sprite;this.background=background;}
+}
 
 [Serializable]
 public class PlayerInventory
@@ -43,6 +51,12 @@ public static class EconomyStore
     public const string SaveKey="Economy.Profile.v1";
     public const string DefaultBackgroundId="cafe";
     public static event Action InventoryChanged;
+    public static event Action<PurchaseReceipt> PurchaseCompleted;
+    private static void Purchased(PurchaseReceipt item)
+    {
+        CafeSound.Play(CafeSoundCue.Purchase);
+        PurchaseCompleted?.Invoke(item);
+    }
     private static EconomyConfig config;
     public static EconomyConfig Config => config ? config : config=Resources.Load<EconomyConfig>("EconomyConfig");
     public static PlayerInventory Inventory => Load();
@@ -124,6 +138,26 @@ public static class EconomyStore
     internal static void UpdateCareer(Action<PlayerInventory> change) {var inventory=Load();change(inventory);Save(inventory);}
     internal static void UpdateCareer(Func<PlayerInventory,bool> change) {var inventory=Load();if(change(inventory)) Save(inventory);}
 #if UNITY_EDITOR
+    public static string[] AdminResetKeys
+    {
+        get{
+            var keys=new List<string>{SaveKey,"Progress.LatestLevel","Progress.HighestUnlockedLevel","Progress.HighestCompletedLevel","Leaderboard.Pending.v1",WaterTutorialUI.SeenKey};
+            foreach(var lesson in new[]{"Match","Combo","Water","Stone","Auto","Cascade","Hint","Shuffle","GameplayHud"})keys.Add("Tutorial.Spotlight.v1."+lesson);
+            foreach(var direction in Enum.GetNames(typeof(GravityDirection)))keys.Add("Tutorial.Spotlight.v1.Gravity"+direction);
+            return keys.ToArray();
+        }
+    }
+    public static PlayerInventory AdminResetAllProgress()
+    {
+        if(Application.isPlaying)throw new InvalidOperationException("Stop Play Mode before resetting all game data.");
+        if(OnlineLeaderboard.Instance.IsUploading)throw new InvalidOperationException("Wait for score synchronization to finish before resetting.");
+        // Explicit game keys only: keep audio preferences and Unity Authentication.
+        foreach(var key in AdminResetKeys)PlayerPrefs.DeleteKey(key);
+        PlayerPrefs.Save();
+        var inventory=Load();
+        InventoryChanged?.Invoke();
+        return inventory;
+    }
     public static PlayerInventory AdminAdjustInventory(int coins,int hints,int shuffles)
     {
         var inventory=Load();
@@ -195,6 +229,7 @@ public static class EconomyStore
         if(type==BoosterType.Hint) inventory.hints++; else inventory.shuffles++;
         Save(inventory);
         message=type==BoosterType.Hint ? "Purchased 1 hint!" : "Purchased 1 shuffle!";
+        Purchased(new PurchaseReceipt(type==BoosterType.Hint?"+1 HINT":"+1 SHUFFLE",Resources.Load<Sprite>(type==BoosterType.Hint?"ActivityIcons/Hint":"ActivityIcons/Shuffle")));
         return true;
     }
     public static ShopBackground FindBackground(string id)
@@ -216,7 +251,8 @@ public static class EconomyStore
         int cost=Mathf.Max(0,item.price);
         if(inventory.coins<cost) { message="Not enough coins to buy this background."; return false; }
         inventory.coins-=cost; inventory.ownedBackgrounds.Add(id); Save(inventory);
-        message="Background purchased! Tap USE to equip it."; return true;
+        message="Background purchased! Tap USE to equip it.";
+        Purchased(new PurchaseReceipt(item.displayName,item.baseSprite?item.baseSprite:item.sprite,true));return true;
     }
     public static bool TryEquipBackground(string id)
     {
@@ -240,7 +276,8 @@ public static class EconomyStore
         int cost=Mathf.Max(0,item.price);
         if(inventory.coins<cost) {message="Not enough coins.";return false;}
         inventory.coins-=cost;inventory.ownedDecorations.Add(id);Save(inventory);
-        message="Purchased! Open DECORATE to place it.";return true;
+        message="Purchased! Open DECORATE to place it.";
+        Purchased(new PurchaseReceipt(item.displayName,item.sprite));return true;
     }
     public static RoomLayout GetRoomLayout(string backgroundId)
     {

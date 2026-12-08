@@ -159,7 +159,7 @@ public class ShopUI : MonoBehaviour
     }
     private void BuyBooster(BoosterType booster)
     {
-        if(EconomyStore.TryBuyBooster(booster,out var message)) CafeSound.Play(CafeSoundCue.Purchase);
+        EconomyStore.TryBuyBooster(booster,out var message);
         if(statusText) statusText.text=message;
     }
     public void SelectGarden() { SelectBackground(EconomyStore.DefaultBackgroundId); }
@@ -173,7 +173,7 @@ public class ShopUI : MonoBehaviour
         }
         else
         {
-            if(EconomyStore.TryBuyBackground(id,out var message)) CafeSound.Play(CafeSoundCue.Purchase);
+            EconomyStore.TryBuyBackground(id,out var message);
             if(statusText) statusText.text=message;
         }
     }

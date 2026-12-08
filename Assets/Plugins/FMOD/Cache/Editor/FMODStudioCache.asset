@@ -15,11 +15,38 @@ MonoBehaviour:
   Path: FMOD_Onet/Audio/Build/Desktop/Master.bank
   Name: Master
   StudioPath: bank:/Master
-  lastModified: 639272706459830121
+  lastModified: 639323613362618018
   FileSizes:
   - Name: Desktop
-    Value: 2895584
+    Value: 3026752
   Exists: 1
+--- !u!114 &-7511791481408963523
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/SFX/SFX_Point
+  m_EditorClassIdentifier: 
+  Path: event:/SFX/SFX_Point
+  Guid:
+    Data1: 1754616189
+    Data2: 1126296781
+    Data3: 2125519009
+    Data4: -1969614357
+  Banks:
+  - {fileID: -8390065949755268116}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
 --- !u!114 &-6704990284159003203
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -182,6 +209,33 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 187820
+--- !u!114 &-840797519701527313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/SFX/SFX_Purchase
+  m_EditorClassIdentifier: 
+  Path: event:/SFX/SFX_Purchase
+  Guid:
+    Data1: 263891664
+    Data2: 1082325528
+    Data3: 1428007310
+    Data4: 592929923
+  Banks:
+  - {fileID: -8390065949755268116}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
 --- !u!114 &-673504122352686105
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -235,13 +289,18 @@ MonoBehaviour:
   - {fileID: 2148677816773044186}
   - {fileID: 7744847315432475374}
   - {fileID: -673504122352686105}
+  - {fileID: 966253889324121718}
+  - {fileID: 6105865067672311787}
+  - {fileID: -840797519701527313}
+  - {fileID: 7944664675473408157}
+  - {fileID: -7511791481408963523}
   EditorParameters: []
   MasterBanks:
   - {fileID: -8390065949755268116}
   StringsBanks:
   - {fileID: 1018983994796239111}
   cacheVersion: 131860
-  cacheTime: 639272706459848098
+  cacheTime: 639323613362638015
   SerializableEventsDict:
   - key: event:/SFX/SFX_Match
     index: 0
@@ -263,6 +322,43 @@ MonoBehaviour:
     index: 8
   - key: event:/SFX/SFX_Lose
     index: 9
+  - key: event:/SFX/SFX_BoosterReveal
+    index: 10
+  - key: event:/SFX/SFX_MedalEarned
+    index: 11
+  - key: event:/SFX/SFX_Purchase
+    index: 12
+  - key: event:/SFX/SFX_CoffeePour
+    index: 13
+  - key: event:/SFX/SFX_Point
+    index: 14
+--- !u!114 &966253889324121718
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/SFX/SFX_BoosterReveal
+  m_EditorClassIdentifier: 
+  Path: event:/SFX/SFX_BoosterReveal
+  Guid:
+    Data1: 1912901141
+    Data2: 1232592822
+    Data3: -312898918
+    Data4: -951625302
+  Banks:
+  - {fileID: -8390065949755268116}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
 --- !u!114 &1018983994796239111
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -278,10 +374,10 @@ MonoBehaviour:
   Path: FMOD_Onet/Audio/Build/Desktop/Master.strings.bank
   Name: Master.strings
   StudioPath: bank:/Master.strings
-  lastModified: 639272706459848098
+  lastModified: 639323613362638015
   FileSizes:
   - Name: Desktop
-    Value: 1246
+    Value: 1480
   Exists: 1
 --- !u!114 &2148677816773044186
 MonoBehaviour:
@@ -337,6 +433,33 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 0
+--- !u!114 &6105865067672311787
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/SFX/SFX_MedalEarned
+  m_EditorClassIdentifier: 
+  Path: event:/SFX/SFX_MedalEarned
+  Guid:
+    Data1: -679414949
+    Data2: 1288817004
+    Data3: 1057998492
+    Data4: 417797081
+  Banks:
+  - {fileID: -8390065949755268116}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
 --- !u!114 &7744847315432475374
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -355,6 +478,33 @@ MonoBehaviour:
     Data2: 1247436399
     Data3: 43704199
     Data4: -820287107
+  Banks:
+  - {fileID: -8390065949755268116}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
+--- !u!114 &7944664675473408157
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/SFX/SFX_CoffeePour
+  m_EditorClassIdentifier: 
+  Path: event:/SFX/SFX_CoffeePour
+  Guid:
+    Data1: 16168675
+    Data2: 1078233864
+    Data3: -411291989
+    Data4: 781492549
   Banks:
   - {fileID: -8390065949755268116}
   IsStream: 0

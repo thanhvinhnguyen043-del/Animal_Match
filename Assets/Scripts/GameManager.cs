@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 
 public enum GameState { Menu, LevelSelect, Playing, Paused, Win, Lose, Shop, Decorating, DailyRewards, Loading, Achievements, RoomRewards, Leaderboard, Activities, PlayerProfile }
+public enum LevelFailureReason { TimeOut, NoMoreMoves }
 
 [DisallowMultipleComponent]
 public class GameManager : MonoBehaviour
@@ -14,6 +15,7 @@ public class GameManager : MonoBehaviour
     public float TimeRemaining { get; private set; }
     public float TimeLimit { get; private set; }
     public bool HasAvailablePair { get; private set; }=true;
+    public LevelFailureReason FailureReason { get; private set; }
     public bool IsResolvingMatch { get; internal set; }
     public int Moves {get;private set;}
     public int PeakCombo {get;private set;}
@@ -58,6 +60,7 @@ public class GameManager : MonoBehaviour
         timeBonus=Mathf.Max(0,bonus);
         comboDuration=Mathf.Max(0,comboSeconds);
         HasAvailablePair=true;
+        FailureReason=LevelFailureReason.TimeOut;
         SetState(GameState.Playing);
         ScoreChanged?.Invoke(Score,Combo);
         TimeChanged?.Invoke(TimeRemaining,TimeLimit);
@@ -170,9 +173,11 @@ public class GameManager : MonoBehaviour
     }
     public void EndLoading(GameState previous) {if(state==GameState.Loading) SetState(previous==GameState.LevelSelect ? GameState.LevelSelect : GameState.Menu);}
     public void Notify(string message) { if(state==GameState.Playing) NoticeRequested?.Invoke(message); }
-    public void Finish(bool won)
+    public void Finish(bool won) { Finish(won,LevelFailureReason.TimeOut); }
+    public void Finish(bool won,LevelFailureReason reason)
     {
         if(state!=GameState.Playing) return;
+        FailureReason=reason;
         SetState(won ? GameState.Win : GameState.Lose);
         GameEnded?.Invoke(won);
     }

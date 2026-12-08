@@ -18,9 +18,19 @@ public sealed class ApprovedCafeUI : MonoBehaviour
     }
     public static void ApplyScene(ProgressUI p)
     {
-        if(!p)return;Gameplay(p);Menu(p);U.Currency(p.ui.levelSelectPanel,1520/1.2f,48/1.2f);U.Hide(p.ui.levelSelectPanel,"Plate__Status","Icon__Coin","Text__275");Settings(p,false);Pause(p);Victory(p);Failed(p);
+        if(p)RepairHeaderSprites(p.transform);
+        if(!p)return;Gameplay(p);Menu(p);var selectTitle=p.ui.levelSelectPanel.Find("Text__SELECT_LEVEL");if(selectTitle){var label=selectTitle.GetComponent<TextMeshProUGUI>();label.enableAutoSizing=false;label.fontSize=label.fontSizeMin=label.fontSizeMax=54;label.UpdateMeshPadding();}U.Currency(p.ui.levelSelectPanel,1520/1.2f,48/1.2f);U.Hide(p.ui.levelSelectPanel,"Plate__Status","Icon__Coin","Text__275");Settings(p,false);Pause(p);Victory(p);Failed(p);
         var shop=p.GetComponent<ShopUI>();if(shop){U.Shop(shop);U.Studio(shop.decorations);BackgroundChooser(shop.decorations);Preview(shop.decorations.preview,false,"cafe","moonlight_moonflowerplant");}
         var daily=p.GetComponent<DailyRewardUI>();if(daily)Daily(daily);
+    }
+    public static void RepairHeaderSprites(Transform root)
+    {
+        var sprite=U.Sprite("Panel__Header");if(!sprite)return;
+        foreach(var image in root.GetComponentsInChildren<Image>(true))
+            if(image.name=="Panel__Header"){
+                image.sprite=sprite;image.type=Image.Type.Simple;
+                image.preserveAspect=true;image.useSpriteMesh=false;
+            }
     }
     public static void Menu(ProgressUI p)
     {
@@ -29,6 +39,14 @@ public sealed class ApprovedCafeUI : MonoBehaviour
         for(int i=0;i<names.Length;i++){var t=r.Find(names[i]) as RectTransform;if(!t)continue;var l=t.Find("Label");if(l)l.gameObject.SetActive(false);float w=t.rect.width/1.2f,h=t.rect.height/1.2f;U.Label(t,"ApprovedFeatureCaption",captions[i],-35,h-3,w+70,32,19,true);}
         var achievements=r.Find("AchievementMenuButton");if(achievements){var rt=(RectTransform)achievements;rt.anchoredPosition=new Vector2(rt.anchoredPosition.x,-305);}
         Text(p.menuStars.transform,40,510,310,31,21,true);
+        foreach(var path in new[]{"Text__SHOP","DailyRewardsButton/Caption"}){
+            var node=r.Find(path);if(!node)continue;var label=node.GetComponent<TextMeshProUGUI>();
+            if(label){label.color=U.Cocoa;label.fontSharedMaterial=Resources.Load<Material>("ApprovedUI/LegacyCoffeeLettering");label.UpdateMeshPadding();}
+        }
+        foreach(var name in new[]{"Text__ANIMAL","Text__MATCH"}){
+            var node=r.Find(name);if(!node)continue;var label=node.GetComponent<TextMeshProUGUI>();
+            if(label){label.fontSharedMaterial=Resources.Load<Material>("ApprovedUI/LegacyLogoLettering");label.UpdateMeshPadding();}
+        }
     }
     static void Text(Transform t,float x,float y,float w,float h,float size,bool center=false)=>U.Text(t,x/1.2f,y/1.2f,w/1.2f,h/1.2f,size/1.2f,center);
     static void Move(Transform t,float x,float y,float w,float h){if(t)GameplayHudStyle.Place((RectTransform)t,x,y,w,h);}
@@ -53,7 +71,19 @@ public sealed class ApprovedCafeUI : MonoBehaviour
         if(gameplay){U.IconButton(home,"Home",690/1.2f,758/1.2f,80/1.2f);U.IconButton(retry,"Retry",1150/1.2f,758/1.2f,80/1.2f);U.Label(r,"ApprovedHomeCaption","HOME",650/1.2f,844/1.2f,160/1.2f,38/1.2f,22/1.2f,true);U.Label(r,"ApprovedRetryCaption","RETRY",1110/1.2f,844/1.2f,160/1.2f,38/1.2f,22/1.2f,true);}
         else{U.Button(home,640,671,320,"RETURN HOME");U.Hide(r,"ApprovedHomeCaption","ApprovedRetryCaption");}
         if(retry)retry.gameObject.SetActive(gameplay);
-        var audio=Object.FindObjectOfType<AudioSettingsUI>(true);if(audio){LoadingVolumeStyle.Apply(audio);foreach(var value in new[]{audio.masterValueText,audio.musicValueText,audio.sfxValueText})if(value){var rect=value.rectTransform;rect.anchoredPosition=new Vector2(1340,rect.anchoredPosition.y);}}
+        // Use the complete PNG rather than the legacy cropped sprite mesh.
+        var header=r.Find("Panel__Header").GetComponent<Image>();
+        header.sprite=U.Sprite("Panel__Header");header.type=Image.Type.Simple;header.preserveAspect=true;header.useSpriteMesh=false;
+        Move(header.transform,660,145,600,200);
+        var heading=r.Find("Text__SETTINGS").GetComponent<TextMeshProUGUI>();
+        Move(heading.transform,710,214,500,72);U.Style(heading,42,true,true);heading.enableAutoSizing=false;heading.fontSize=54;heading.UpdateMeshPadding();
+        string[] labels={"Text__Master_volume","Text__Music","Text__Sound_effects"};
+        for(int i=0;i<labels.Length;i++){var label=r.Find(labels[i]).GetComponent<TextMeshProUGUI>();Move(label.transform,650,350+i*125,290,58);U.Style(label,30);label.enableAutoSizing=false;label.fontSize=35;label.UpdateMeshPadding();}
+        var audio=Object.FindObjectOfType<AudioSettingsUI>(true);
+        if(audio){LoadingVolumeStyle.Apply(audio);var values=new[]{audio.masterValueText,audio.musicValueText,audio.sfxValueText};
+            for(int i=0;i<values.Length;i++)if(values[i]){var value=values[i];Move(value.transform,1215,323+i*125,100,43);U.Style(value,28,true);value.enableAutoSizing=false;value.fontSize=32;value.UpdateMeshPadding();}}
+        foreach(var label in r.GetComponentsInChildren<TextMeshProUGUI>(true))
+            if(label.color.r>.8f&&label.color.g>.7f){label.fontSharedMaterial=Resources.Load<Material>("ApprovedUI/LegacySettingsCreamLettering");label.UpdateMeshPadding();}
     }
     public static void Pause(ProgressUI p)
     {
@@ -91,6 +121,9 @@ public sealed class ApprovedCafeUI : MonoBehaviour
         U.Tray(r,"ApprovedFailedHeader",590/1.2f,250/1.2f,740/1.2f,105/1.2f).transform.SetSiblingIndex(2);
         U.Tray(r,"ApprovedFailedSummary",525/1.2f,510/1.2f,870/1.2f,255/1.2f).transform.SetSiblingIndex(2);
         Text(r.Find("Text__TIME_S_UP"),610,268,700,70,43,true);Text(r.Find("Text__One_more_try_"),580,399,760,58,36,true);if(r.Find("Text__One_more_try_"))r.Find("Text__One_more_try_").GetComponent<TextMeshProUGUI>().text="Your next brew is waiting.";
+        bool noMoves=p.grid.Session && p.grid.Session.FailureReason==LevelFailureReason.NoMoreMoves;
+        var heading=r.Find("Text__TIME_S_UP").GetComponent<TextMeshProUGUI>();
+        heading.text=noMoves?"NO MORE MOVES":"TIME'S UP!";
         Move(c.loseIcon.transform,866,95,188,188);U.IconButton(r.Find("Icon__Close"),"Back",33,33,75);
         U.IconButton(r.Find("Button__RETURN HOME"),"Home",722/1.2f,812/1.2f,90/1.2f);U.IconButton(r.Find("Button__TRY AGAIN"),"Retry",1108/1.2f,812/1.2f,90/1.2f);
         U.Label(r,"ApprovedHomeCaption","HOME",680/1.2f,914/1.2f,174/1.2f,38/1.2f,23/1.2f,true);U.Label(r,"ApprovedRetryCaption","RETRY",1066/1.2f,914/1.2f,174/1.2f,38/1.2f,23/1.2f,true);

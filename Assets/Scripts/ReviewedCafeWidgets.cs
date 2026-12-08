@@ -26,7 +26,7 @@ public static class ReviewedCafeWidgets
     public static Button Button(Transform p,string n,string value,float x,float y,float w,UnityEngine.Events.UnityAction action,bool green=true,float size=25)
     {bool primary=n=="Continue";float height=primary?w/3:w/4;var i=Art(p,n,primary?"Primary":green?"Green":"Blue",x,y,w,height);i.raycastTarget=true;var b=i.GetComponent<Button>();if(!b)b=i.gameObject.AddComponent<Button>();b.targetGraphic=i;b.onClick.RemoveAllListeners();if(action!=null)b.onClick.AddListener(action);var progress=p.GetComponentInParent<ProgressUI>();if(progress&&progress.grid)UIButtonClickSound.Ensure(b,progress.grid.sfxClick);Label(i.transform,"Label",value,8,0,w-16,height,size,true,true);return b;}
     public static void Header(Transform p,string caption,float width=540,float font=33)
-    {Art(p,"Header","Header",800-width/2,43,width,width/3);Baseline(p,"Heading",caption,800-width*.43f,140,width*.86f,font,true,true);}
+    {Art(p,"Header","Header",800-width/2,43,width,width/3);Baseline(p,"Heading",caption,800-width*.43f,140,width*.86f,font*1.12f,true,true);}
     public static void HideChildren(Transform t){foreach(Transform c in t)c.gameObject.SetActive(false);}
     public static void PreviewRoot(RectTransform r){r.anchorMin=r.anchorMax=r.pivot=new Vector2(.5f,.5f);r.anchoredPosition=Vector2.zero;r.sizeDelta=new Vector2(1920,1080);}
 }

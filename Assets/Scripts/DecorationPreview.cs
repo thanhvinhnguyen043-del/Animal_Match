@@ -46,14 +46,14 @@ public sealed class DecorationPreview : MonoBehaviour
         {
             if(studioBackground) {shop.decorations.SelectBackground(backgroundId);Close();return;}
             if(EconomyStore.Inventory.ownedBackgrounds.Contains(backgroundId)) {if(EconomyStore.TryEquipBackground(backgroundId)) CafeSound.Play(CafeSoundCue.Equip);}
-            else {if(EconomyStore.TryBuyBackground(backgroundId,out var message)) CafeSound.Play(CafeSoundCue.Purchase);status.text=message;}
+            else {EconomyStore.TryBuyBackground(backgroundId,out var message);status.text=message;}
             Refresh();return;
         }
         var item=EconomyStore.FindDecoration(itemId);if(item==null || !item.sprite) return;
         var inventory=EconomyStore.Inventory;
         if(!inventory.ownedDecorations.Contains(itemId))
         {
-            if(EconomyStore.TryBuyDecoration(itemId,out var message)) CafeSound.Play(CafeSoundCue.Purchase);status.text=message;Refresh();return;
+            EconomyStore.TryBuyDecoration(itemId,out var message);status.text=message;Refresh();return;
         }
         var layout=EconomyStore.GetRoomLayout(backgroundId);
         layout.items.RemoveAll(p=>EconomyStore.FindDecoration(p.itemId).slot==item.slot);

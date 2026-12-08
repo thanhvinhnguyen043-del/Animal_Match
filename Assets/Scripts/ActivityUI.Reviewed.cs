@@ -15,7 +15,7 @@ public sealed partial class ActivityUI
     {
         foreach(string n in new[]{"Surface","Trim","Paper"})if(page.Find(n))page.Find(n).gameObject.SetActive(false);
         var surface=W.Art(page,"ReviewedActivitiesSurface",tab==2?"VioletActivities":"Activities",50,100,1500,750);surface.transform.SetAsFirstSibling();
-        W.Art(page,"Header","Header",520,-10,560,186.67f);W.Label(page,"Title","CAFE ACTIVITIES",555,64,490,63,36,true,true);var back=page.Find("X").GetComponent<Image>();back.sprite=W.Sprite("Back");back.type=Image.Type.Simple;back.preserveAspect=true;MoveReviewed(back.transform,35,32,72,72);if(back.transform.Find("Label"))back.transform.Find("Label").gameObject.SetActive(false);
+        W.Art(page,"Header","Header",520,-10,560,186.67f);W.Label(page,"Title","CAFE ACTIVITIES",555,64,490,68,40,true,true);var back=page.Find("X").GetComponent<Image>();back.sprite=W.Sprite("Back");back.type=Image.Type.Simple;back.preserveAspect=true;MoveReviewed(back.transform,35,32,72,72);if(back.transform.Find("Label"))back.transform.Find("Label").gameObject.SetActive(false);
         W.Label(page,"ReviewedIntro",tab==0?"Play a little. Collect a little.":tab==1?"Make it a great cafe week.":tab==2?"A special welcome, just for you.":"A little gift. A little more cafe time.",245,207,650,36,21);LabelReviewed(timer.transform,1070,207,395,36,18,true);LabelReviewed(notice.transform,180,804,1240,35,18,true);
         for(int i=0;i<tabs.Count;i++){ButtonReviewed(tabs[i],172+i*254,250,240,22,i==2);if(i==2)tabs[i].GetComponent<Image>().sprite=W.Sprite("VioletBlue");}W.Fill(page,"LimitedBadge",846,237,76,25,"#f6d88d",12);W.Label(page,"LimitedCaption","LIMITED",846,237,76,25,13,true);
         if(tab==3){ReviewedGifts(p);return;}

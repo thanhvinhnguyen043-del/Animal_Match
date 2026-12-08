@@ -63,6 +63,8 @@ public sealed class TileColliderInput : MonoBehaviour, IPointerDownHandler, IPoi
         }
         return selected;
     }
+    public AnimalTile PickForHover(Vector2 screenPoint,Camera eventCamera)
+    {return grid && grid.CanSelectTiles ? Pick(screenPoint,eventCamera) : null;}
 
     public void OnPointerClick(PointerEventData pointer)
     {

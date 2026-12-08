@@ -50,6 +50,7 @@ public sealed class ProgressUI : MonoBehaviour
         else starProgressFill=PrepareSceneView();
         GameplayProgressStyle.Apply(this);
         if(!GetComponent<FirstBoosterRewardUI>()) gameObject.AddComponent<FirstBoosterRewardUI>();
+        if(!GetComponent<PurchaseSuccessUI>()) gameObject.AddComponent<PurchaseSuccessUI>();
         if(!GetComponent<MechanicSpotlightUI>()) gameObject.AddComponent<MechanicSpotlightUI>();
         if(!GetComponent<StarGoalTutorialUI>()) gameObject.AddComponent<StarGoalTutorialUI>();
         if(!GetComponent<LeaderboardUI>()) gameObject.AddComponent<LeaderboardUI>();
@@ -139,11 +140,17 @@ public sealed class ProgressUI : MonoBehaviour
         {
             var item=AchievementCatalog.All[i];var card=cards[i];
             card.title.text=item.title;card.description.text=item.description;card.reward.text=RewardText(item.reward);
+            card.id=item.id;
             card.icon.sprite=item.metric==AchievementMetric.Stars ? Resources.Load<Sprite>("CoffeeMedals/Gold") : achievementIcons[item.metric];card.progress.text="0 / "+item.target;
+            card.fill.rectTransform.anchorMax=new Vector2(0,1);
             card.action.text="IN PROGRESS";card.button.interactable=false;
         }
         CafeFrameLayouts.SizeAchievementList(this,AchievementCatalog.All.Count);
         summary.text="Complete goals, collect rewards and celebrate your progress.";
+        UnifiedCafeLayouts.Achievements(this);
+        achievementScroll.StopMovement();
+        achievementScroll.content.anchoredPosition=Vector2.zero;
+        achievementScroll.verticalNormalizedPosition=1;
     }
     private void PrepareMenuIcons()
     {

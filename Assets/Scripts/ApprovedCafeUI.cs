@@ -7,7 +7,7 @@ using U=UnifiedCafeLayouts;
 public sealed class ApprovedCafeUI : MonoBehaviour
 {
     ProgressUI progress;int previousPanels=-1,previousCoins=-1;string previousRecords;
-    void Start(){progress=GetComponent<ProgressUI>();ApplyScene(progress);}
+    void Start(){progress=GetComponent<ProgressUI>();ApplyScene(progress);var canvas=GetComponent<Canvas>();if(canvas){var responsive=GetComponent<LandscapeResponsiveUI>();if(!responsive)responsive=gameObject.AddComponent<LandscapeResponsiveUI>();responsive.Configure(progress.ui);}}
     void LateUpdate()
     {
         if(!progress)return;var c=progress.GetComponent<CacaoUIController>();var ui=progress.ui;
@@ -38,7 +38,7 @@ public sealed class ApprovedCafeUI : MonoBehaviour
         string[] names={"AchievementMenuButton","RoomRewardMenuButton","LeaderboardButton","OpenStudio","Icon__Settings"};string[] captions={"ACHIEVEMENTS","ROOM REWARDS","LEADERBOARD","INVENTORY","SETTINGS"};
         for(int i=0;i<names.Length;i++){var t=r.Find(names[i]) as RectTransform;if(!t)continue;var l=t.Find("Label");if(l)l.gameObject.SetActive(false);float w=t.rect.width/1.2f,h=t.rect.height/1.2f;U.Label(t,"ApprovedFeatureCaption",captions[i],-35,h-3,w+70,32,19,true);}
         var achievements=r.Find("AchievementMenuButton");if(achievements){var rt=(RectTransform)achievements;rt.anchoredPosition=new Vector2(rt.anchoredPosition.x,-305);}
-        Text(p.menuStars.transform,40,510,310,31,21,true);
+        Text(p.menuStars.transform,40,485,310,31,21,true);
         foreach(var path in new[]{"Text__SHOP","DailyRewardsButton/Caption"}){
             var node=r.Find(path);if(!node)continue;var label=node.GetComponent<TextMeshProUGUI>();
             if(label){label.color=U.Cocoa;label.fontSharedMaterial=Resources.Load<Material>("ApprovedUI/LegacyCoffeeLettering");label.UpdateMeshPadding();}

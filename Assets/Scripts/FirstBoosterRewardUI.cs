@@ -194,8 +194,7 @@ public sealed class FirstBoosterRewardUI : MonoBehaviour
         {
             var canvas=image.GetComponent<Canvas>();
             if(!canvas) canvas=image.gameObject.AddComponent<Canvas>();
-            canvas.overrideSorting=true;
-            canvas.sortingOrder=590;
+            canvas.overrideSorting=false;
             image.rectTransform.sizeDelta=new Vector2(78,78);
             image.color=Color.white;
         }
@@ -329,6 +328,7 @@ public sealed class FirstBoosterRewardUI : MonoBehaviour
     private void StateChanged(GameState state)
     {
         if(state!=GameState.Playing && busy) Cleanup();
+        RefreshLocks();
     }
 
     private void Cleanup()

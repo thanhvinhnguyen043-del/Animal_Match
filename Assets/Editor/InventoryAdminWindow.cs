@@ -60,6 +60,24 @@ public class InventoryAdminWindow : EditorWindow
             DrawResource("Hint",inventory.hints,ref hintAmount,1);
             DrawResource("Shuffle",inventory.shuffles,ref shuffleAmount,2);
             EditorGUILayout.Space(10);
+            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+            {
+                EditorGUILayout.LabelField("Level testing", EditorStyles.boldLabel);
+                EditorGUILayout.HelpBox("Mở toàn bộ màn để chơi thử trong Unity Editor. Tắt để quay lại mốc mở khoá thật. Các màn thắng khi thử vẫn lưu kết quả bình thường. Chế độ này không đi vào bản build.", MessageType.Info);
+                bool unlockAll = LevelProgress.UnlockAllForTesting;
+                EditorGUI.BeginChangeCheck();
+                unlockAll = EditorGUILayout.ToggleLeft("Mở toàn bộ level để chơi thử", unlockAll);
+                if (EditorGUI.EndChangeCheck())
+                {
+                    LevelProgress.UnlockAllForTesting = unlockAll;
+                    if (EditorApplication.isPlaying)
+                        foreach (var selection in Object.FindObjectsOfType<LevelSelectionUI>(true))
+                            selection.Refresh();
+                    lastAction = unlockAll ? "Đã mở toàn bộ màn. Vào CHOOSE LEVEL để chọn màn bất kỳ." :
+                        "Đã tắt mở toàn bộ màn. Danh sách dùng tiến trình mở khoá thật.";
+                }
+            }
+            EditorGUILayout.Space(10);
             EditorGUILayout.LabelField("New game reset",EditorStyles.boldLabel);
             EditorGUILayout.HelpBox("Reset coins, boosters, ALL purchases, room layouts, characters, fashion, claimed rewards, achievements, level progress and tutorials. Audio settings are kept. This affects local game data only.",MessageType.Warning);
             bool cannotReset=EditorApplication.isPlayingOrWillChangePlaymode || OnlineLeaderboard.Instance.IsUploading;

@@ -33,15 +33,15 @@ MonoBehaviour:
   - id: animal-match-001
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 8
+      goal: 4
+      turnLimit: 22
       comboTarget: 3
     name: Level 1
     mode: 1
     columns: 8
     rows: 6
     tileSize: 110
-    timeLimit: 10
+    timeLimit: 130
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -200,15 +200,15 @@ MonoBehaviour:
   - id: animal-match-002
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 19
-      comboTarget: 5
+      goal: 4
+      turnLimit: 22
+      comboTarget: 3
     name: Level 2
     mode: 1
     columns: 8
     rows: 6
     tileSize: 110
-    timeLimit: 180
+    timeLimit: 120
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -367,15 +367,15 @@ MonoBehaviour:
   - id: animal-match-003
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 19
-      comboTarget: 5
+      goal: 4
+      turnLimit: 22
+      comboTarget: 3
     name: Level 3
     mode: 1
     columns: 8
     rows: 6
     tileSize: 110
-    timeLimit: 195
+    timeLimit: 120
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -534,15 +534,15 @@ MonoBehaviour:
   - id: animal-match-004
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 24
-      comboTarget: 5
+      goal: 1
+      turnLimit: 21
+      comboTarget: 3
     name: Level 4
     mode: 1
     columns: 8
     rows: 6
     tileSize: 110
-    timeLimit: 255
+    timeLimit: 115
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -701,15 +701,15 @@ MonoBehaviour:
   - id: animal-match-005
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 19
-      comboTarget: 5
+      goal: 1
+      turnLimit: 23
+      comboTarget: 3
     name: Level 5
     mode: 1
     columns: 8
     rows: 6
     tileSize: 110
-    timeLimit: 200
+    timeLimit: 120
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -868,15 +868,15 @@ MonoBehaviour:
   - id: animal-match-006
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 24
-      comboTarget: 5
+      goal: 1
+      turnLimit: 22
+      comboTarget: 3
     name: Level 6
     mode: 1
     columns: 8
     rows: 6
     tileSize: 110
-    timeLimit: 245
+    timeLimit: 130
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -1035,15 +1035,15 @@ MonoBehaviour:
   - id: animal-match-007
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 25
-      comboTarget: 5
+      goal: 1
+      turnLimit: 24
+      comboTarget: 3
     name: Level 7
     mode: 1
     columns: 8
     rows: 6
     tileSize: 110
-    timeLimit: 185
+    timeLimit: 125
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -1202,15 +1202,15 @@ MonoBehaviour:
   - id: animal-match-008
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 25
-      comboTarget: 5
+      goal: 3
+      turnLimit: 23
+      comboTarget: 3
     name: Level 8
     mode: 1
     columns: 8
     rows: 6
     tileSize: 110
-    timeLimit: 225
+    timeLimit: 115
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -1369,15 +1369,15 @@ MonoBehaviour:
   - id: animal-match-009
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 25
-      comboTarget: 5
+      goal: 3
+      turnLimit: 22
+      comboTarget: 3
     name: Level 9
     mode: 1
     columns: 8
     rows: 6
     tileSize: 110
-    timeLimit: 190
+    timeLimit: 120
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -1536,15 +1536,15 @@ MonoBehaviour:
   - id: animal-match-010
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 20
-      comboTarget: 5
+      goal: 3
+      turnLimit: 23
+      comboTarget: 3
     name: Level 10
     mode: 1
     columns: 8
     rows: 6
     tileSize: 110
-    timeLimit: 230
+    timeLimit: 115
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -1703,15 +1703,15 @@ MonoBehaviour:
   - id: animal-match-011
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 32
-      comboTarget: 5
+      goal: 3
+      turnLimit: 29
+      comboTarget: 3
     name: Level 11
     mode: 1
     columns: 8
     rows: 8
     tileSize: 110
-    timeLimit: 300
+    timeLimit: 140
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -1918,15 +1918,15 @@ MonoBehaviour:
   - id: animal-match-012
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 26
-      comboTarget: 5
+      goal: 3
+      turnLimit: 29
+      comboTarget: 3
     name: Level 12
     mode: 1
     columns: 8
     rows: 8
     tileSize: 110
-    timeLimit: 270
+    timeLimit: 140
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -2133,15 +2133,15 @@ MonoBehaviour:
   - id: animal-match-013
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 24
-      comboTarget: 5
+      goal: 3
+      turnLimit: 30
+      comboTarget: 3
     name: Level 13
     mode: 1
     columns: 8
     rows: 8
     tileSize: 110
-    timeLimit: 290
+    timeLimit: 145
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -2348,15 +2348,15 @@ MonoBehaviour:
   - id: animal-match-014
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 33
-      comboTarget: 5
+      goal: 3
+      turnLimit: 30
+      comboTarget: 3
     name: Level 14
     mode: 1
     columns: 8
     rows: 8
     tileSize: 110
-    timeLimit: 300
+    timeLimit: 145
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -2563,15 +2563,15 @@ MonoBehaviour:
   - id: animal-match-015
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 24
-      comboTarget: 5
+      goal: 3
+      turnLimit: 30
+      comboTarget: 3
     name: Level 15
     mode: 1
     columns: 8
     rows: 8
     tileSize: 110
-    timeLimit: 225
+    timeLimit: 140
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -2778,15 +2778,15 @@ MonoBehaviour:
   - id: animal-match-016
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 26
-      comboTarget: 5
+      goal: 3
+      turnLimit: 34
+      comboTarget: 3
     name: Level 16
     mode: 1
     columns: 10
     rows: 8
     tileSize: 110
-    timeLimit: 300
+    timeLimit: 180
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -3041,15 +3041,15 @@ MonoBehaviour:
   - id: animal-match-017
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 24
-      comboTarget: 5
+      goal: 3
+      turnLimit: 33
+      comboTarget: 3
     name: Level 17
     mode: 1
     columns: 10
     rows: 8
     tileSize: 110
-    timeLimit: 235
+    timeLimit: 180
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -3304,15 +3304,15 @@ MonoBehaviour:
   - id: animal-match-018
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 32
-      comboTarget: 5
+      goal: 3
+      turnLimit: 30
+      comboTarget: 4
     name: Level 18
     mode: 1
     columns: 10
     rows: 8
     tileSize: 110
-    timeLimit: 300
+    timeLimit: 140
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -3567,15 +3567,15 @@ MonoBehaviour:
   - id: animal-match-019
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 19
-      comboTarget: 5
+      goal: 3
+      turnLimit: 28
+      comboTarget: 3
     name: Level 19
     mode: 1
     columns: 8
     rows: 8
     tileSize: 110
-    timeLimit: 210
+    timeLimit: 145
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -3782,15 +3782,15 @@ MonoBehaviour:
   - id: animal-match-020
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 32
-      comboTarget: 5
+      goal: 3
+      turnLimit: 17
+      comboTarget: 4
     name: Level 20
     mode: 1
     columns: 8
     rows: 6
     tileSize: 110
-    timeLimit: 195
+    timeLimit: 90
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -3949,15 +3949,15 @@ MonoBehaviour:
   - id: animal-match-021
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
-      comboTarget: 5
+      goal: 3
+      turnLimit: 32
+      comboTarget: 3
     name: Level 21
     mode: 1
     columns: 10
     rows: 8
     tileSize: 110
-    timeLimit: 245
+    timeLimit: 165
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -4212,15 +4212,15 @@ MonoBehaviour:
   - id: animal-match-022
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
-      comboTarget: 3
+      goal: 3
+      turnLimit: 25
+      comboTarget: 5
     name: Level 22
     mode: 1
     columns: 10
     rows: 8
     tileSize: 110
-    timeLimit: 295
+    timeLimit: 120
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -4475,15 +4475,15 @@ MonoBehaviour:
   - id: animal-match-023
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
+      goal: 3
+      turnLimit: 34
       comboTarget: 3
     name: Level 23
     mode: 1
     columns: 10
     rows: 8
     tileSize: 110
-    timeLimit: 295
+    timeLimit: 180
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -4738,15 +4738,15 @@ MonoBehaviour:
   - id: animal-match-024
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
-      comboTarget: 3
+      goal: 3
+      turnLimit: 22
+      comboTarget: 4
     name: Level 24
     mode: 1
     columns: 8
     rows: 8
     tileSize: 110
-    timeLimit: 245
+    timeLimit: 105
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -4953,15 +4953,15 @@ MonoBehaviour:
   - id: animal-match-025
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
-      comboTarget: 3
+      goal: 3
+      turnLimit: 25
+      comboTarget: 5
     name: Level 25
     mode: 1
     columns: 10
     rows: 8
     tileSize: 110
-    timeLimit: 280
+    timeLimit: 130
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -5216,15 +5216,15 @@ MonoBehaviour:
   - id: animal-match-026
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
+      goal: 3
+      turnLimit: 26
       comboTarget: 3
     name: Level 26
     mode: 1
     columns: 8
     rows: 8
     tileSize: 110
-    timeLimit: 285
+    timeLimit: 135
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -5431,15 +5431,15 @@ MonoBehaviour:
   - id: animal-match-027
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
+      goal: 3
+      turnLimit: 26
       comboTarget: 3
     name: Level 27
     mode: 1
     columns: 8
     rows: 8
     tileSize: 110
-    timeLimit: 190
+    timeLimit: 135
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -5646,15 +5646,15 @@ MonoBehaviour:
   - id: animal-match-028
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
-      comboTarget: 3
+      goal: 3
+      turnLimit: 29
+      comboTarget: 4
     name: Level 28
     mode: 1
     columns: 10
     rows: 8
     tileSize: 110
-    timeLimit: 295
+    timeLimit: 150
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -5909,15 +5909,15 @@ MonoBehaviour:
   - id: animal-match-029
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
+      goal: 3
+      turnLimit: 35
       comboTarget: 3
     name: Level 29
     mode: 1
     columns: 10
     rows: 8
     tileSize: 110
-    timeLimit: 195
+    timeLimit: 180
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -6172,15 +6172,15 @@ MonoBehaviour:
   - id: animal-match-030
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
-      comboTarget: 3
+      goal: 3
+      turnLimit: 21
+      comboTarget: 4
     name: Level 30
     mode: 1
     columns: 8
     rows: 8
     tileSize: 110
-    timeLimit: 205
+    timeLimit: 105
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -6387,15 +6387,15 @@ MonoBehaviour:
   - id: animal-match-031
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
+      goal: 3
+      turnLimit: 32
       comboTarget: 3
     name: Level 31
     mode: 1
     columns: 10
     rows: 8
     tileSize: 110
-    timeLimit: 285
+    timeLimit: 160
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -6650,15 +6650,15 @@ MonoBehaviour:
   - id: animal-match-032
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
-      comboTarget: 3
+      goal: 3
+      turnLimit: 15
+      comboTarget: 5
     name: Level 32
     mode: 1
     columns: 8
     rows: 6
     tileSize: 110
-    timeLimit: 195
+    timeLimit: 75
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -6817,15 +6817,15 @@ MonoBehaviour:
   - id: animal-match-033
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
+      goal: 3
+      turnLimit: 35
       comboTarget: 3
     name: Level 33
     mode: 1
     columns: 10
     rows: 8
     tileSize: 110
-    timeLimit: 270
+    timeLimit: 180
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -7080,15 +7080,15 @@ MonoBehaviour:
   - id: animal-match-034
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
-      comboTarget: 3
+      goal: 4
+      turnLimit: 17
+      comboTarget: 4
     name: Level 34
     mode: 1
     columns: 8
     rows: 6
     tileSize: 110
-    timeLimit: 190
+    timeLimit: 75
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -7247,15 +7247,15 @@ MonoBehaviour:
   - id: animal-match-035
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
-      comboTarget: 3
+      goal: 3
+      turnLimit: 24
+      comboTarget: 5
     name: Level 35
     mode: 1
     columns: 10
     rows: 8
     tileSize: 110
-    timeLimit: 195
+    timeLimit: 125
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -7510,15 +7510,15 @@ MonoBehaviour:
   - id: animal-match-036
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
+      goal: 3
+      turnLimit: 26
       comboTarget: 3
     name: Level 36
     mode: 1
     columns: 8
     rows: 8
     tileSize: 110
-    timeLimit: 255
+    timeLimit: 135
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -7725,15 +7725,15 @@ MonoBehaviour:
   - id: animal-match-037
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
+      goal: 3
+      turnLimit: 33
       comboTarget: 3
     name: Level 37
     mode: 1
     columns: 10
     rows: 8
     tileSize: 110
-    timeLimit: 280
+    timeLimit: 175
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -7988,15 +7988,15 @@ MonoBehaviour:
   - id: animal-match-038
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
-      comboTarget: 3
+      goal: 3
+      turnLimit: 24
+      comboTarget: 4
     name: Level 38
     mode: 1
     columns: 8
     rows: 8
     tileSize: 110
-    timeLimit: 225
+    timeLimit: 115
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -8203,15 +8203,15 @@ MonoBehaviour:
   - id: animal-match-039
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
+      goal: 3
+      turnLimit: 33
       comboTarget: 3
     name: Level 39
     mode: 1
     columns: 10
     rows: 8
     tileSize: 110
-    timeLimit: 240
+    timeLimit: 170
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -8466,15 +8466,15 @@ MonoBehaviour:
   - id: animal-match-040
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
-      comboTarget: 3
+      goal: 3
+      turnLimit: 22
+      comboTarget: 4
     name: Level 40
     mode: 1
     columns: 8
     rows: 8
     tileSize: 110
-    timeLimit: 300
+    timeLimit: 105
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -8681,15 +8681,15 @@ MonoBehaviour:
   - id: animal-match-041
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
+      goal: 3
+      turnLimit: 30
       comboTarget: 3
     name: Level 41
     mode: 1
     columns: 10
     rows: 8
     tileSize: 110
-    timeLimit: 295
+    timeLimit: 150
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -8944,15 +8944,15 @@ MonoBehaviour:
   - id: animal-match-042
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
-      comboTarget: 3
+      goal: 3
+      turnLimit: 21
+      comboTarget: 5
     name: Level 42
     mode: 1
     columns: 8
     rows: 8
     tileSize: 110
-    timeLimit: 235
+    timeLimit: 105
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -9159,15 +9159,15 @@ MonoBehaviour:
   - id: animal-match-043
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
+      goal: 3
+      turnLimit: 33
       comboTarget: 3
     name: Level 43
     mode: 1
     columns: 10
     rows: 8
     tileSize: 110
-    timeLimit: 290
+    timeLimit: 175
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -9422,15 +9422,15 @@ MonoBehaviour:
   - id: animal-match-044
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
-      comboTarget: 3
+      goal: 3
+      turnLimit: 24
+      comboTarget: 4
     name: Level 44
     mode: 1
     columns: 8
     rows: 8
     tileSize: 110
-    timeLimit: 275
+    timeLimit: 125
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -9637,15 +9637,15 @@ MonoBehaviour:
   - id: animal-match-045
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
-      comboTarget: 3
+      goal: 1
+      turnLimit: 14
+      comboTarget: 5
     name: Level 45
     mode: 1
     columns: 8
     rows: 6
     tileSize: 110
-    timeLimit: 265
+    timeLimit: 70
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -9804,15 +9804,15 @@ MonoBehaviour:
   - id: animal-match-046
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
+      goal: 3
+      turnLimit: 34
       comboTarget: 3
     name: Level 46
     mode: 1
     columns: 10
     rows: 8
     tileSize: 110
-    timeLimit: 230
+    timeLimit: 180
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -10067,15 +10067,15 @@ MonoBehaviour:
   - id: animal-match-047
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
+      goal: 3
+      turnLimit: 32
       comboTarget: 3
     name: Level 47
     mode: 1
     columns: 10
     rows: 8
     tileSize: 110
-    timeLimit: 245
+    timeLimit: 170
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -10330,15 +10330,15 @@ MonoBehaviour:
   - id: animal-match-048
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
-      comboTarget: 3
+      goal: 4
+      turnLimit: 17
+      comboTarget: 4
     name: Level 48
     mode: 1
     columns: 8
     rows: 6
     tileSize: 110
-    timeLimit: 185
+    timeLimit: 75
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -10497,15 +10497,15 @@ MonoBehaviour:
   - id: animal-match-049
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
+      goal: 3
+      turnLimit: 34
       comboTarget: 3
     name: Level 49
     mode: 1
     columns: 10
     rows: 8
     tileSize: 110
-    timeLimit: 295
+    timeLimit: 170
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0
@@ -10760,15 +10760,15 @@ MonoBehaviour:
   - id: animal-match-050
     challenge:
       timeRemainingFraction: 0.3
-      goal: 0
-      turnLimit: 12
-      comboTarget: 3
+      goal: 3
+      turnLimit: 28
+      comboTarget: 4
     name: Level 50
     mode: 1
     columns: 10
     rows: 8
     tileSize: 110
-    timeLimit: 235
+    timeLimit: 140
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0

@@ -27,6 +27,7 @@ public class UIManager : MonoBehaviour
     public Button settingsRestartButton;
     public TextMeshProUGUI gameplayLevelText;
     private bool gameplayActive;
+    private CanvasGroup gameplayVisibility;
     public bool GameplayActive => gameplayActive;
     private bool settingsOpen;
     private float SettingsHiddenX => settingsPanel.rect.width + 200f;
@@ -48,7 +49,23 @@ public class UIManager : MonoBehaviour
             gameplayPanel.anchoredPosition = screen == GameScreen.Gameplay ? Vector2.zero : new Vector2(0, 1080);
 
         gameplayActive = screen == GameScreen.Gameplay;
+        SetGameplayVisible(gameplayActive);
         if (!gameplayActive) PlayMusic(bgmMenu);
+    }
+
+    private void SetGameplayVisible(bool visible)
+    {
+        if (!gameplayPanel) return;
+        if (!gameplayVisibility)
+        {
+            gameplayVisibility = gameplayPanel.GetComponent<CanvasGroup>();
+            if (!gameplayVisibility) gameplayVisibility = gameplayPanel.gameObject.AddComponent<CanvasGroup>();
+        }
+        // Parking a page outside the screen is not enough for taller boards.
+        // Keep its objects initialized while hiding both visuals and input.
+        gameplayVisibility.alpha = visible ? 1f : 0f;
+        gameplayVisibility.interactable = visible;
+        gameplayVisibility.blocksRaycasts = visible;
     }
 
     public void OpenSettings()
@@ -141,6 +158,7 @@ public class UIManager : MonoBehaviour
         }
         HideSettingsImmediately();
         gameplayActive = true;
+        SetGameplayVisible(true);
 
         Grid.RestartGame();
 
@@ -188,6 +206,7 @@ public class UIManager : MonoBehaviour
         gameplayActive = false;
         if (Grid) Grid.PauseGameplay();
         gameplayPanel.anchoredPosition = new Vector2(0, 1080);
+        SetGameplayVisible(false);
         mainMenuPanel.anchoredPosition = Vector2.zero;
         PlayMusic(bgmMenu);
     }

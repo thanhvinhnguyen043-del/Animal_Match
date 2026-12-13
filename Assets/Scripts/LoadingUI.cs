@@ -69,7 +69,15 @@ public class LoadingUI : MonoBehaviour
     private IEnumerator EnterLevel(int index)
     {
         yield return Animate(play,Mathf.Clamp(playSeconds,1,3));
-        try {game.EndLoading(returnState);ui.StartLevelImmediately(index);}
+        try
+        {
+            game.EndLoading(returnState);
+            // Restore the old screen before navigation. Entering gameplay then
+            // sets its own visibility/input state; restoring afterwards would
+            // reapply the menu's disabled gameplay CanvasGroup to the tutorial.
+            RestoreInput();
+            ui.StartLevelImmediately(index);
+        }
         finally {play.panel.SetActive(false);RestoreInput();operation=null;}
     }
     private IEnumerator Animate(LoadingScreenView view,float duration)

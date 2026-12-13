@@ -98,17 +98,22 @@ public class CacaoUIController : MonoBehaviour
     }
     public void PrepareBoardView(float width,float height)
     {
-        grid.boardContainer.localScale=Vector3.one;
-        grid.boardContainer.anchoredPosition=new Vector2(960,-635);
+        if(!grid || !grid.boardContainer) return;
+        // Fit the whole frame, including its padding, below the progress HUD.
+        // Keep tile coordinates unchanged so paths, falling and colliders agree.
+        float scale=Mathf.Min(1f,Mathf.Min(1120f/(width+96f),860f/(height+96f)));
+        var center=new Vector2(960,scale<1f ? -610 : -635);
+        grid.boardContainer.localScale=Vector3.one*scale;
+        grid.boardContainer.anchoredPosition=center;
         grid.boardContainer.sizeDelta=new Vector2(width,height);
-        if(boardFrame) FitBoardRect(boardFrame.rectTransform,width+96,height+96);
-        if(boardBacking) FitBoardRect(boardBacking,width+40,height+40);
+        if(boardFrame) FitBoardRect(boardFrame.rectTransform,(width+96)*scale,(height+96)*scale,center);
+        if(boardBacking) FitBoardRect(boardBacking,(width+40)*scale,(height+40)*scale,center);
     }
-    private static void FitBoardRect(RectTransform rect,float width,float height)
+    private static void FitBoardRect(RectTransform rect,float width,float height,Vector2 center)
     {
         rect.anchorMin=rect.anchorMax=new Vector2(0,1);
         rect.pivot=new Vector2(.5f,.5f);
-        rect.anchoredPosition=new Vector2(960,-635);
+        rect.anchoredPosition=center;
         rect.sizeDelta=new Vector2(width,height);
     }
     private void OnTimeChanged(float remaining,float limit)

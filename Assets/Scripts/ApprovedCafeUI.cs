@@ -64,17 +64,19 @@ public sealed class ApprovedCafeUI : MonoBehaviour
     public static void Gameplay(ProgressUI p)
     {
         var r=p.ui.gameplayPanel;var c=p.GetComponent<CacaoUIController>();
-        Move(r.Find("LevelPlate"),35,38,396,132);Text(p.ui.gameplayLevelText.transform,65,73,335,56,42,true);
+        Move(r.Find("LevelPlate"),35,20,396,132);Text(p.ui.gameplayLevelText.transform,65,55,335,56,42,true);
         Text(r.Find("Text__SCORE"),65,188,140,46,28);Text(c.scoreNumber.transform,195,183,230,56,38);
         Text(r.Find("Text__PAIRS"),65,267,130,45,28);Text(c.pairsText.transform,195,267,230,45,32);
         Move(r.Find("Icon__Timer"),55,380,73,73);Text(c.timerText.transform,150,383,200,57,34);Move(p.grid.timeSlider.transform,50,460,270,50);
-        var goal=p.goalTitle.transform.parent;Move(goal,510,30,900,160);Text(p.goalTitle.transform,0,0,900,38,23,true);Move(goal.Find("TrackPNG"),0,50,900,54);Text(p.turns.transform,0,113,900,31,22,true);
+        var goal=p.goalTitle.transform.parent;Move(goal,510,12,900,160);Text(p.goalTitle.transform,0,0,900,38,23,true);Move(goal.Find("TrackPNG"),0,50,900,54);Text(p.turns.transform,0,113,900,31,22,true);
         U.Hide(goal,"TimeGoal","ChallengeGoal","Backing");
-        U.Currency(r,1495/1.2f,48/1.2f);U.Hide(r,"CoinPlate","CoinValue","Icon__Coin");
-        Move(r.Find("Icon__Pause"),1780,28,106,106);U.Label(r,"ApprovedPauseCaption","PAUSE",1765/1.2f,140/1.2f,140/1.2f,36/1.2f,22/1.2f,true);
-        Move(r.Find("StarGoalHelp"),1788,198,90,90);U.Label(r,"ApprovedHelpCaption","HELP",1763/1.2f,294/1.2f,140/1.2f,36/1.2f,22/1.2f,true);
+        U.Currency(r,1495/1.2f,30/1.2f);U.Hide(r,"CoinPlate","CoinValue","Icon__Coin");
+        Move(r.Find("Icon__Pause"),1780,16,106,106);U.Label(r,"ApprovedPauseCaption","PAUSE",1765/1.2f,128/1.2f,140/1.2f,36/1.2f,22/1.2f,true);
+        Move(r.Find("StarGoalHelp"),1788,178,90,90);U.Label(r,"ApprovedHelpCaption","HELP",1763/1.2f,274/1.2f,140/1.2f,36/1.2f,22/1.2f,true);
         Text(r.Find("Text__SHUFFLE"),8,1028,144,40,25,true);Text(r.Find("Text__HINT"),177,1028,144,40,25,true);
         var quiet=r.Find("Overlay__WarmQuiet");if(quiet){var img=quiet.GetComponent<Image>();if(img){var color=img.color;color.a=.25f;img.color=color;}}
+        if(c && p.grid) c.PrepareBoardView(p.grid.columns*p.grid.tileSize,p.grid.rows*p.grid.tileSize);
+        var companion=p.GetComponent<GameplayCompanionUI>();if(companion) companion.ApplyLayout();
     }
     public static void Settings(ProgressUI p,bool gameplay)
     {

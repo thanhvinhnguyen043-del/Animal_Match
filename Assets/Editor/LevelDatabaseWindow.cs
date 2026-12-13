@@ -21,6 +21,7 @@ public class LevelDatabaseWindow : EditorWindow
 
     private void OnEnable()
     {
+        minSize = new Vector2(560, 600);
         database = Resources.Load<LevelDatabase>("LevelDatabase");
         Undo.undoRedoPerformed += Repaint;
     }
@@ -89,12 +90,7 @@ public class LevelDatabaseWindow : EditorWindow
         level.tileSize = EditorGUILayout.FloatField("Co o", level.tileSize);
         level.timeLimit = EditorGUILayout.FloatField("Thoi gian (giay)", level.timeLimit);
         level.timeBonus = EditorGUILayout.FloatField("Thuong combo (giay)", level.timeBonus);
-        if(level.challenge==null) level.challenge=new LevelChallenge();
-        level.challenge.timeRemainingFraction=EditorGUILayout.Slider("2 sao: ti le thoi gian con",level.challenge.timeRemainingFraction,.05f,.9f);
-        level.challenge.goal=(StarGoal)EditorGUILayout.EnumPopup("3 sao: muc tieu",level.challenge.goal);
-        level.challenge.turnLimit=Mathf.Max(1,EditorGUILayout.IntField("3 sao: gioi han luot noi",level.challenge.turnLimit));
-        if(level.challenge.goal==StarGoal.Combo || level.challenge.goal==StarGoal.Automatic)
-            level.challenge.comboTarget=Mathf.Max(2,EditorGUILayout.IntField("Combo muc tieu",level.challenge.comboTarget));
+        DrawStarConditions(level);
         level.hintReward = Mathf.Max(0,EditorGUILayout.IntField("Thuong goi y khi thang",level.hintReward));
         level.shuffleReward = Mathf.Max(0,EditorGUILayout.IntField("Thuong dao ban khi thang",level.shuffleReward));
         level.gravity = (GravityDirection)EditorGUILayout.EnumPopup("Trong luc", level.gravity);
@@ -169,5 +165,91 @@ public class LevelDatabaseWindow : EditorWindow
             }
         }
         EditorGUILayout.EndScrollView();
+    }
+
+    private static void DrawStarConditions(LevelDefinition level)
+    {
+        if (level.challenge == null) level.challenge = new LevelChallenge();
+        var challenge = level.challenge;
+        float previousLabelWidth = EditorGUIUtility.labelWidth;
+        EditorGUIUtility.labelWidth = 250;
+        EditorGUILayout.Space();
+        EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+        EditorGUILayout.LabelField("Điều kiện nhận sao / huy hiệu", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField("1 sao (đồng)", "Hoàn thành bàn chơi.");
+
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("2 sao (bạc): hoàn thành + mốc thời gian", EditorStyles.boldLabel);
+        EditorGUI.BeginChangeCheck();
+        float percent = EditorGUILayout.Slider(new GUIContent("Thời gian còn lại (%)",
+            "Phần trăm thời gian ban đầu phải còn lại khi hoàn thành màn."),
+            challenge.timeRemainingFraction * 100f, 5f, 90f);
+        if (EditorGUI.EndChangeCheck()) challenge.timeRemainingFraction = percent / 100f;
+        using (new EditorGUI.DisabledScope(level.timeLimit <= 0))
+        {
+            EditorGUI.BeginChangeCheck();
+            float seconds = EditorGUILayout.FloatField(new GUIContent("Hoặc nhập số giây còn lại",
+                "Hai ô cùng chỉnh một điều kiện. Số giây được lưu thành tỉ lệ của thời gian màn."),
+                level.timeLimit * challenge.timeRemainingFraction);
+            if (EditorGUI.EndChangeCheck() && level.timeLimit > 0 && !float.IsNaN(seconds) && !float.IsInfinity(seconds))
+                challenge.timeRemainingFraction = Mathf.Clamp(seconds / level.timeLimit, .05f, .9f);
+        }
+        EditorGUILayout.HelpBox("Mốc 2 sao: thắng và còn ít nhất " +
+            (level.timeLimit * challenge.timeRemainingFraction).ToString("0.##") + " giây (" +
+            (challenge.timeRemainingFraction * 100f).ToString("0.##") +
+            "%). Đổi thời gian màn sẽ đổi số giây tương ứng; tỉ lệ vẫn giữ nguyên.", MessageType.Info);
+
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("3 sao (vàng): đạt 2 sao + nhiệm vụ", EditorStyles.boldLabel);
+        string[] goals = { "Tự chọn theo bàn", "Phá hết ô nước", "Phá hết ô đất",
+            "Phá hết nước và đất", "Đạt combo" };
+        int goal = EditorGUILayout.Popup("Nhiệm vụ", (int)challenge.goal, goals);
+        if (goal >= 0 && goal < goals.Length) challenge.goal = (StarGoal)goal;
+        challenge.turnLimit = Mathf.Max(1, EditorGUILayout.IntField(new GUIContent("Hoàn thành trong tối đa (lượt)",
+            "Hạn để đạt nhiệm vụ phụ, không phải hạn tổng lượt để thắng màn."), challenge.turnLimit));
+        if (challenge.goal == StarGoal.Combo || challenge.goal == StarGoal.Automatic)
+            challenge.comboTarget = Mathf.Max(2, EditorGUILayout.IntField("Combo cần đạt (x)", challenge.comboTarget));
+
+        int water = 0, dirt = 0;
+        if (level.mode == LevelLayoutMode.Manual && level.cells != null)
+            foreach (var cell in level.cells)
+            {
+                if (cell == null || cell.empty) continue;
+                if (cell.state == TileState.Ice) water++;
+                if (cell.state == TileState.Barrier) dirt++;
+            }
+        bool manual = level.mode == LevelLayoutMode.Manual;
+        StarGoal resolved = challenge.goal;
+        if (resolved == StarGoal.Automatic && manual)
+            resolved = water > 0 && dirt > 0 ? StarGoal.WaterAndStone :
+                water > 0 ? StarGoal.Water : dirt > 0 ? StarGoal.Stone : StarGoal.Combo;
+        bool missing = manual && (resolved == StarGoal.Water && water == 0 ||
+            resolved == StarGoal.Stone && dirt == 0 || resolved == StarGoal.WaterAndStone && water + dirt == 0);
+        if (missing)
+        {
+            EditorGUILayout.HelpBox("Bàn không có loại ô cần phá. Game sẽ dùng nhiệm vụ combo thay thế; " +
+                "hãy chọn lại nhiệm vụ hoặc thêm ô phù hợp.", MessageType.Warning);
+            resolved = StarGoal.Combo;
+        }
+        if (resolved == StarGoal.Combo && challenge.goal != StarGoal.Combo && challenge.goal != StarGoal.Automatic)
+            challenge.comboTarget = Mathf.Max(2, EditorGUILayout.IntField("Combo thay thế (x)", challenge.comboTarget));
+
+        string task = resolved == StarGoal.Automatic ? "Tự chọn nước / đất / combo từ bàn được sinh khi chơi" :
+            resolved == StarGoal.Water ? "Phá hết ô nước" : resolved == StarGoal.Stone ? "Phá hết ô đất" :
+            resolved == StarGoal.WaterAndStone ? "Phá hết ô nước và ô đất" : "Đạt combo x" + challenge.comboTarget;
+        EditorGUILayout.HelpBox("Mốc 3 sao: đạt mốc 2 sao, đồng thời " + task +
+            " trong " + challenge.turnLimit + " lượt nối đầu tiên. Đạt nhiệm vụ sớm vẫn cần thắng màn mới nhận sao.", MessageType.Info);
+        if (resolved == StarGoal.Combo && challenge.comboTarget > challenge.turnLimit)
+            EditorGUILayout.HelpBox("Combo mục tiêu lớn hơn số lượt cho phép, nên không thể đạt 3 sao. " +
+                "Giảm combo hoặc tăng giới hạn lượt.", MessageType.Warning);
+        if (manual && resolved == StarGoal.WaterAndStone && (water == 0 || dirt == 0) && !missing)
+            EditorGUILayout.HelpBox("Bàn chỉ có một trong hai loại ô. Phần nhiệm vụ của loại còn thiếu sẽ được coi là đã đủ.", MessageType.Warning);
+        if (!manual)
+            EditorGUILayout.HelpBox("Bàn sinh tự động: hãy chơi thử nhiều seed để kiểm tra loại ô xuất hiện " +
+                "và khả năng hoàn thành nhiệm vụ.", MessageType.Info);
+
+        EditorGUILayout.EndVertical();
+        EditorGUIUtility.labelWidth = previousLabelWidth;
+        EditorGUILayout.Space();
     }
 }

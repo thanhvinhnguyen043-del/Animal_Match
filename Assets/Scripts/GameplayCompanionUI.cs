@@ -95,8 +95,28 @@ public sealed class GameplayCompanionUI : MonoBehaviour
         pedestal.type=Image.Type.Simple;
         pedestal.preserveAspect=true;
         pedestal.raycastTarget=false;
+        ApplyLayout();
         if(pedestal.transform.GetSiblingIndex()>motion.GetSiblingIndex())
             pedestal.transform.SetSiblingIndex(motion.GetSiblingIndex());
+    }
+
+    public void ApplyLayout()
+    {
+        if(!progress) progress=GetComponent<ProgressUI>();
+        if(!progress || !progress.ui || !progress.ui.gameplayPanel) return;
+        var root=progress.ui.gameplayPanel;
+        var body=root.Find("CompanionMotion") as RectTransform;
+        if(body)
+        {
+            body.anchorMin=body.anchorMax=new Vector2(0,1);
+            body.pivot=new Vector2(.5f,0);
+            body.anchoredPosition=new Vector2(1720,-925);
+            body.localScale=Vector3.one*.9f;
+        }
+        var stand=root.Find("CompanionPedestal") as RectTransform;
+        if(stand) GameplayHudStyle.Place(stand,1540,814,360,135);
+        var speechRect=root.Find("CompanionSpeech") as RectTransform;
+        if(speechRect) GameplayHudStyle.Place(speechRect,1520,390,380,122);
     }
 
     private Sprite Crop(Sprite source,Rect normalized,bool sliced)

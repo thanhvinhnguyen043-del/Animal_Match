@@ -1,5 +1,0 @@
-const sharp=require('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1209-1414-0_26.1209.1414.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/sharp');
-const path=require('path');
-const dir='C:/Users/ADMIN/Downloads/AnimalMatch_TaiLieu_ThietKe_BaoCao/UI Previews/Animal Match SVG Review';
-const names=['Main - Main Menu','Gameplay - Gameplay Water And Stone','Loading - Startup Loading','Loading - Play Loading','Main - Select Level','Tutorials - Medal Goals Popup','Gameplay - Gameplay','Gameplay - Victory Gold','Gameplay - Level Failed','Gameplay - No More Moves','Shop - Boosters','Decorate - PLANTS','Achievements - All','Character - Characters','Activities - Daily Tasks','Activities - First Seven Days','Rewards - Daily Check In','Main - Settings','Tutorials - Water Mechanic Popup','Tutorials - First Hint Reward','Shop - Purchase Successful'];
-(async()=>{for(const name of names){await sharp(path.join(dir,name+'.svg'),{limitInputPixels:false}).resize(1600,900,{fit:'fill'}).png().toFile(path.join('Report Output/figures',name+'.png'));console.log(name)}})().catch(e=>{console.error(e);process.exit(1)});

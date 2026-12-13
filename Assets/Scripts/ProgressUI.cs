@@ -37,6 +37,7 @@ public sealed class ProgressUI : MonoBehaviour
     private bool menuBlocked,oldInteractable,oldRaycasts,goalsDirty;
     private Image starProgressFill;
     private float starProgress,targetStarProgress;
+    private float lastClearProgress = -1;
     private readonly Dictionary<AchievementMetric,Sprite> achievementIcons=new Dictionary<AchievementMetric,Sprite>();
     public bool IsOpen=>panel && panel.activeSelf;
     private void Start()
@@ -248,26 +249,39 @@ public sealed class ProgressUI : MonoBehaviour
         if(!IsOpen || game.State!=GameState.Achievements) return;
         if(CareerStore.ClaimMilestone(out var reward)) {CafeSound.Play(CafeSoundCue.RewardClaim);notice.text="BONUS CHEST!  "+RewardText(reward);Refresh();}
     }
-    private void OnLevelStarted() {displayedSecond=-1;goalsDirty=false;starProgress=targetStarProgress=0;goalStars.SetStars(0);resultNotice.text="";RefreshGoals();}
+    private void OnLevelStarted() {displayedSecond=-1;lastClearProgress=-1;goalsDirty=false;starProgress=targetStarProgress=0;goalStars.SetStars(0);resultNotice.text="";RefreshGoals();}
     private void OnMatch(int points,float bonus,Vector2 position) {goalsDirty=true;}
     private void OnBroken(TileState state) {goalsDirty=true;}
     private void OnTime(float remaining,float limit) {int second=Mathf.CeilToInt(remaining);if(second!=displayedSecond) {displayedSecond=second;goalsDirty=true;var fill=grid.timeSlider.fillRect.GetComponent<Image>();fill.color=remaining/limit<.2f ? new Color(.9f,.31f,.22f) : remaining/limit<.4f ? new Color(.96f,.67f,.23f) : new Color(1,.92f,.79f);}}
     private void LateUpdate()
     {
+        // MatchResolved can fire before GridManager removes the final tiles.
+        // Observe the board count as well so the final milestone is never missed.
+        float cleared = grid.ClearProgress;
+        if (cleared != lastClearProgress) {lastClearProgress=cleared;goalsDirty=true;}
         if(goalsDirty) {goalsDirty=false;RefreshGoals();}
-        if(!starProgressFill) return;
         starProgress=Mathf.MoveTowards(starProgress,targetStarProgress,Time.unscaledDeltaTime*.65f);
-        if(starProgressFill.type==Image.Type.Filled) starProgressFill.fillAmount=starProgress;
-        else starProgressFill.rectTransform.anchorMax=new Vector2(starProgress,1);
-        starProgressFill.enabled=starProgress>.005f;
-        int lit=Mathf.Clamp(Mathf.FloorToInt(starProgress*3+.001f),0,3);if(goalStars.Stars!=lit) goalStars.SetStarsAnimated(lit);
+        if(starProgressFill)
+        {
+            if(starProgressFill.type==Image.Type.Filled) starProgressFill.fillAmount=starProgress;
+            else starProgressFill.rectTransform.anchorMax=new Vector2(starProgress,1);
+            starProgressFill.enabled=starProgress>.005f;
+        }
+        int lit = BoardCleared ? Mathf.Min(game.EarnedStars, Mathf.Clamp(Mathf.FloorToInt(starProgress*3+.001f),0,3)) : 0;
+        if(goalStars.Stars!=lit) goalStars.SetStarsAnimated(lit);
     }
+    private bool BoardCleared => game.State == GameState.Win ||
+        ((game.State == GameState.Playing || game.State == GameState.Paused) && grid.ClearProgress >= 1f);
     public static string Clock(float seconds) {int whole=Mathf.Max(0,Mathf.CeilToInt(seconds-.0001f));return (whole/60).ToString("00")+":"+(whole%60).ToString("00");}
     private void RefreshGoals()
     {
         var challenge=game.Challenge;
         goalTitle.text="MEDAL PROGRESS";
-        targetStarProgress=game.State==GameState.Win ? game.EarnedStars/3f : Mathf.Min(.99f,grid.ClearProgress)*game.EarnedStars/3f;
+        // Clearing the board is required even for bronze. Additional conditions
+        // only award silver/gold after that prerequisite has been satisfied.
+        targetStarProgress = BoardCleared
+            ? game.EarnedStars / 3f
+            : Mathf.Clamp01(grid.ClearProgress) / 3f;
         timeGoal.text="SILVER\nFinish with "+Clock(game.TimeLimit*challenge.timeRemainingFraction)+" left";
         timeGoal.color=game.TimeGoalAchieved ? new Color(.36f,.3f,.2f) : new Color(.7f,.3f,.22f);
         string target;

@@ -41,7 +41,7 @@ MonoBehaviour:
     columns: 8
     rows: 6
     tileSize: 110
-    timeLimit: 180
+    timeLimit: 10
     timeBonus: 2
     hintReward: 0
     shuffleReward: 0

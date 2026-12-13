@@ -47,6 +47,17 @@ public sealed class ApprovedCafeUI : MonoBehaviour
             var node=r.Find(name);if(!node)continue;var label=node.GetComponent<TextMeshProUGUI>();
             if(label){label.fontSharedMaterial=Resources.Load<Material>("ApprovedUI/LegacyLogoLettering");label.UpdateMeshPadding();}
         }
+        AlignMenuMedals(p);
+    }
+    public static void AlignMenuMedals(ProgressUI p)
+    {
+        if (!p || !p.ui || !p.menuStars || !p.ui.mainMenuPanel) return;
+        var achievement = p.ui.mainMenuPanel.Find("AchievementMenuButton");
+        var caption = achievement ? achievement.Find("ApprovedFeatureCaption") as RectTransform : null;
+        if (!caption) return;
+        var label = p.menuStars.rectTransform;
+        var bottom = caption.TransformPoint(new Vector3(caption.rect.center.x, caption.rect.yMin - 5, 0));
+        label.position = bottom - label.TransformVector(new Vector3(label.rect.center.x, label.rect.yMax, 0));
     }
     static void Text(Transform t,float x,float y,float w,float h,float size,bool center=false)=>U.Text(t,x/1.2f,y/1.2f,w/1.2f,h/1.2f,size/1.2f,center);
     static void Move(Transform t,float x,float y,float w,float h){if(t)GameplayHudStyle.Place((RectTransform)t,x,y,w,h);}
@@ -160,7 +171,7 @@ public sealed class ApprovedCafeUI : MonoBehaviour
     static void DailyMintOutline(Transform parent,string name,Transform frame,float x,float y,float width,float height,float radius,bool visible)
     {
         var rect=U.Node(parent,name,x,y,width,height);var image=rect.GetComponent<RoundedImage>();if(!image)image=rect.gameObject.AddComponent<RoundedImage>();
-        image.color=new Color(.57f,.77f,.65f);image.cornerRadius=radius*1.2f;image.raycastTarget=false;rect.gameObject.SetActive(visible);
+        image.color=name=="ApprovedTodayFeatureBorder" ? new Color(.25f,.67f,.39f,.65f) : new Color(.57f,.77f,.65f);image.cornerRadius=radius*1.2f;image.raycastTarget=false;rect.gameObject.SetActive(visible);
         int index=frame.GetSiblingIndex();if(rect.GetSiblingIndex()<index)index--;rect.SetSiblingIndex(Mathf.Max(0,index));
     }
     public static void Daily(DailyRewardUI d,DailyRewardStatus? previewState=null)
@@ -177,7 +188,7 @@ public sealed class ApprovedCafeUI : MonoBehaviour
             U.Place(c.locked.transform,137,7,25,25);U.Place(c.claimed.transform,132,5,30,30);U.Place(c.today.transform,117,3,45,25);c.status.gameObject.SetActive(false);
         }
         var todayFrame=U.Tray(r,"ApprovedTodayFeature",155,226,610,280);
-        DailyMintOutline(r,"ApprovedTodayFeatureBorder",todayFrame.transform,160,231,600,274,39,true);
+        DailyMintOutline(r,"ApprovedTodayFeatureBorder",todayFrame.transform,151,222,618,288,43,true);
         int day=Mathf.Clamp(state.day,1,7);var gift=DailyRewardSchedule.Reward(day);
         var heading=U.Label(r,"ApprovedTodayHeading","DAY "+day+(state.canClaim?" · TODAY":" · COLLECTED"),180,244,560,44,30,true);heading.color=new Color(.322f,.522f,.412f);
         var readyText=U.Label(r,"ApprovedTodayState",state.canClaim?"Ready to collect":"Collected today",584,343,160,54,20,true);readyText.color=new Color(.459f,.592f,.451f);

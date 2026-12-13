@@ -83,15 +83,7 @@ public sealed class LandscapeResponsiveUI : MonoBehaviour
             rect.anchoredPosition = initial + new Vector2(horizontal * extraWidth * .5f, -vertical * extraHeight * .42f);
         }
         var progress = GetComponent<ProgressUI>();
-        var achievement = owner.mainMenuPanel.Find("AchievementMenuButton");
-        var caption = achievement ? achievement.Find("ApprovedFeatureCaption") as RectTransform : null;
-        if (progress && progress.menuStars && caption)
-        {
-            var label = progress.menuStars.rectTransform;
-            // Keep the counter attached to the caption even when responsive spacing changes.
-            var bottom = caption.TransformPoint(new Vector3(caption.rect.center.x, caption.rect.yMin - 5, 0));
-            label.position = bottom - label.TransformVector(new Vector3(label.rect.center.x, label.rect.yMax, 0));
-        }
+        ApprovedCafeUI.AlignMenuMedals(progress);
     }
 
     private void FitBackground()

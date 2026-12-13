@@ -34,7 +34,10 @@ public sealed partial class ActivityUI
     void ReviewedMilestones(PlayerInventory p)
     {
         var side=body.transform.Find("MilestoneRewards");MoveReviewed(side,1090,315,332,485);var frame=side.Find("MilestoneFramePNG").GetComponent<Image>();frame.sprite=W.Sprite(tab==2?"VioletMilestone":"Milestone");frame.type=Image.Type.Sliced;frame.preserveAspect=false;frame.pixelsPerUnitMultiplier=frame.sprite.rect.width/332;MoveReviewed(frame.transform,0,0,332,485);
-        LabelReviewed(side.Find("Title"),15,41,302,39,tab==2?20:21,true);if(tab==2)side.Find("Title").GetComponent<TextMeshProUGUI>().text="EXCLUSIVE REWARDS";MoveReviewed(side.Find("Chest"),tab==2?94:76,tab==2?74:73,tab==2?144:180,tab==2?121:108);LabelReviewed(side.Find("CharacterReward"),20,176,292,28,15,true);if(side.Find("CharacterReward"))side.Find("CharacterReward").GetComponent<TextMeshProUGUI>().text="BLOSSOM BUNNY";
+        LabelReviewed(side.Find("Title"),15,41,302,39,tab==2?20:21,true);if(tab==2)side.Find("Title").GetComponent<TextMeshProUGUI>().text="EXCLUSIVE REWARDS";
+        // Square bounds keep preserveAspect artwork centered even with a top-left pivot.
+        MoveReviewed(side.Find("Chest"),tab==2?112:104,tab==2?74:76,tab==2?108:124,tab==2?108:124);
+        LabelReviewed(side.Find("CharacterReward"),20,188,292,22,15,true);if(side.Find("CharacterReward"))side.Find("CharacterReward").GetComponent<TextMeshProUGUI>().text="BLOSSOM BUNNY";
         MoveReviewed(side.Find("ProgressTrack"),38,211,256,14);int pts=ActivityStore.Points(p,tab);var targets=ActivityStore.Milestones(tab);MoveReviewed(side.Find("ProgressFill"),40,213,Mathf.Max(1,252*pts/(float)targets[2]),10);LabelReviewed(side.Find("Points"),41,433,250,39,22,true);
         for(int i=0;i<3;i++){MoveReviewed(side.Find("RewardSlot"+i),24+i*99,243,86,82);string icon=i==0?"Coins":i==1?"Hint":"Shuffle";MoveReviewed(side.Find(icon),42+i*99,258,50,50);LabelReviewed(side.Find("RewardDetails"+i),23+i*99,326,88,68,tab==2?11:12,true);side.Find("RewardDetails"+i).GetComponent<TextMeshProUGUI>().alignment=TextAlignmentOptions.Top;if(tab==2&&i==2)side.Find("Shuffle").GetComponent<Image>().sprite=W.Sprite("Bunny");ButtonReviewed(side.Find("MilestoneAction"+i).GetComponent<Button>(),24+i*99,384,86,15);}
     }

@@ -155,6 +155,7 @@ public sealed class ProgressUI : MonoBehaviour
     }
     private void PrepareMenuIcons()
     {
+        if (SceneUILayout.OwnsMainMenu(ui.mainMenuPanel)) return;
         string[] buttons={"AchievementMenuButton","RoomRewardMenuButton","OpenStudio"};
         string[] sprites={"Achievements","RoomRewards","Inventory"};
         for(int i=0;i<buttons.Length;i++)

@@ -65,7 +65,7 @@ public sealed class LandscapeResponsiveUI : MonoBehaviour
 
     private void AdaptMenu()
     {
-        if (!owner || !owner.mainMenuPanel) return;
+        if (!owner || !owner.mainMenuPanel || SceneUILayout.OwnsMainMenu(owner.mainMenuPanel)) return;
         var canvasRect = (RectTransform)transform;
         float extraWidth = Mathf.Max(0, canvasRect.rect.width - 1920);
         float extraHeight = Mathf.Max(0, canvasRect.rect.height - 1080);
@@ -132,7 +132,7 @@ public sealed class LandscapeResponsiveUI : MonoBehaviour
         for (int i = transform.childCount - 1; i >= 0; i--)
         {
             var child = transform.GetChild(i) as RectTransform;
-            if (!child || child == viewport || child.name == "ResponsiveBackdrop") continue;
+            if (!child || child == viewport || child.name == "ResponsiveBackdrop" || SceneUILayout.OwnsMainMenu(child)) continue;
             child.SetParent(viewport, false);
             child.SetAsFirstSibling();
         }

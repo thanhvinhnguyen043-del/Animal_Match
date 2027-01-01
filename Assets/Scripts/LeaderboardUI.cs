@@ -50,7 +50,7 @@ public sealed partial class LeaderboardUI : MonoBehaviour
     private void Start()
     {
         progress=GetComponent<ProgressUI>();game=progress.grid.Session;game.GameEnded+=Ended;game.StateChanged+=StateChanged;
-        var menu=PrepareSceneView();menu.onClick.RemoveListener(Open);menu.onClick.AddListener(Open);
+        var menu=PrepareSceneView();if (!SceneUILayout.OwnsMainMenu(menu.transform)) {menu.onClick.RemoveListener(Open);menu.onClick.AddListener(Open);}
         PreparePanelSceneView();
         PrepareReviewedScene();
         BindPanel();

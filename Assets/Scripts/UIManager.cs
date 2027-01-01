@@ -28,6 +28,7 @@ public class UIManager : MonoBehaviour
     public TextMeshProUGUI gameplayLevelText;
     private bool gameplayActive;
     private CanvasGroup gameplayVisibility;
+    private CanvasGroup mainMenuVisibility;
     public bool GameplayActive => gameplayActive;
     private bool settingsOpen;
     private float SettingsHiddenX => settingsPanel.rect.width + 200f;
@@ -40,7 +41,7 @@ public class UIManager : MonoBehaviour
     void Start()
     {
 
-        if (mainMenuPanel != null) mainMenuPanel.anchoredPosition = Vector2.zero;
+        ShowMainMenu(true, Vector2.zero);
         settingsPanel.anchoredPosition = new Vector2(SettingsHiddenX, 0);
         settingsPanel.gameObject.SetActive(false);
         if (levelSelectPanel != null) levelSelectPanel.anchoredPosition = new Vector2(-1920, 0);
@@ -66,6 +67,21 @@ public class UIManager : MonoBehaviour
         gameplayVisibility.alpha = visible ? 1f : 0f;
         gameplayVisibility.interactable = visible;
         gameplayVisibility.blocksRaycasts = visible;
+    }
+
+    private void ShowMainMenu(bool visible, Vector2 legacyPosition)
+    {
+        if (!mainMenuPanel) return;
+        if (!SceneUILayout.OwnsMainMenu(mainMenuPanel))
+        {
+            mainMenuPanel.anchoredPosition = legacyPosition;
+            return;
+        }
+        if (!mainMenuVisibility) mainMenuVisibility = mainMenuPanel.GetComponent<CanvasGroup>();
+        if (!mainMenuVisibility) return;
+        mainMenuVisibility.alpha = visible ? 1 : 0;
+        mainMenuVisibility.interactable = visible;
+        mainMenuVisibility.blocksRaycasts = visible;
     }
 
     public void OpenSettings()
@@ -126,7 +142,7 @@ public class UIManager : MonoBehaviour
         var selection = levelSelectPanel.GetComponent<LevelSelectionUI>();
         if (selection != null) selection.Refresh();
         if (Grid) Grid.Session.ShowLevelSelect();
-        mainMenuPanel.anchoredPosition = new Vector2(1920, 0);
+        ShowMainMenu(false, new Vector2(1920, 0));
         levelSelectPanel.anchoredPosition = Vector2.zero;
     }
 
@@ -134,7 +150,7 @@ public class UIManager : MonoBehaviour
     {
         if (Grid) Grid.Session.ShowMenu();
         levelSelectPanel.anchoredPosition = new Vector2(-1920, 0);
-        mainMenuPanel.anchoredPosition = Vector2.zero;
+        ShowMainMenu(true, Vector2.zero);
     }
 
     public void PlayLatestLevel()
@@ -163,7 +179,7 @@ public class UIManager : MonoBehaviour
         Grid.RestartGame();
 
         levelSelectPanel.anchoredPosition = new Vector2(-1920, 0);
-        mainMenuPanel.anchoredPosition = new Vector2(-1920, 0);
+        ShowMainMenu(false, new Vector2(-1920, 0));
 
         gameplayPanel.anchoredPosition = Vector2.zero;
 
@@ -207,7 +223,7 @@ public class UIManager : MonoBehaviour
         if (Grid) Grid.PauseGameplay();
         gameplayPanel.anchoredPosition = new Vector2(0, 1080);
         SetGameplayVisible(false);
-        mainMenuPanel.anchoredPosition = Vector2.zero;
+        ShowMainMenu(true, Vector2.zero);
         PlayMusic(bgmMenu);
     }
 

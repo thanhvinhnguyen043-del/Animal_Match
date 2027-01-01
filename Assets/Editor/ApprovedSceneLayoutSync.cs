@@ -3,21 +3,9 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Bake the shared UI layout into the scene, not just the Play Mode copy.
-[InitializeOnLoad]
+// Explicit legacy conversion only. Opening/recompiling must not overwrite authored UI.
 public static class ApprovedSceneLayoutSync
 {
-    static ApprovedSceneLayoutSync()
-    {
-        EditorApplication.delayCall += Sync;
-        EditorSceneManager.sceneOpened += OnSceneOpened;
-    }
-
-    private static void OnSceneOpened(Scene scene, OpenSceneMode mode)
-    {
-        EditorApplication.delayCall += Sync;
-    }
-
     [MenuItem("Tools/Animal Match/Sync Scene UI With Play Layout")]
     public static void Sync()
     {

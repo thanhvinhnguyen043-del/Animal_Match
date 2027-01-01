@@ -1,0 +1,1 @@
+PASS: inspector position/font edits survive Start and layout refreshes; settings, level selection, shop, inventory, achievements, room rewards, avatar, activities, Play and return-home; menu hides without parking; original scene geometry restored after checks.

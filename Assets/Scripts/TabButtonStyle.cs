@@ -8,7 +8,7 @@ public static class TabButtonStyle
 
     public static void Apply(Image image)
     {
-        if (!image || UnifiedCafeLayouts.Owns(image.transform) || ReviewedCafeWidgets.Owns(image.transform)) return;
+        if (!image || SceneUILayout.OwnsMainMenu(image.transform) || UnifiedCafeLayouts.Owns(image.transform) || ReviewedCafeWidgets.Owns(image.transform)) return;
         if (!blue) blue = Resources.Load<Sprite>("TabButtons/Blue");
         if (!green) green = Resources.Load<Sprite>("TabButtons/Green");
         var source = image.sprite;
@@ -47,7 +47,7 @@ public static class TabButtonStyle
         {
             var menu = progress.ui.mainMenuPanel;
             var inventory = menu.Find("OpenStudio");
-            if (inventory)
+            if (inventory && !SceneUILayout.OwnsMainMenu(inventory))
             {
                 var image = inventory.GetComponent<Image>();
                 image.sprite = Resources.Load<Sprite>("MenuIcons/Inventory");

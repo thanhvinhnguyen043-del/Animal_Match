@@ -12,6 +12,7 @@ public static class CafeUIDetailArt
     public static void Notifications(Transform root)
     {
         foreach(var mark in root.GetComponentsInChildren<TextMeshProUGUI>(true)){
+            if(SceneUILayout.OwnsMainMenu(mark.transform))continue;
             if(mark.name!="Mark" || mark.text!="!")continue;
             var parent=mark.transform.parent;
             if(!parent || !Notification)continue;

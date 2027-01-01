@@ -1,0 +1,14 @@
+{
+  "nativeMenuSaved": true,
+  "canvasScaler": "Scale With Screen Size / 1920x1080 / Expand",
+  "menuAnchors": "stretch",
+  "ratios": [
+    "1920x1080",
+    "1440x1080",
+    "2520x1080"
+  ],
+  "persistentMenuButtons": 10,
+  "editProbeRestored": true,
+  "temporaryEditorBuildersRemoved": true,
+  "levelDatabaseSha256": "ba48f06ed1057d99bf0395fb7069428e21c14322bb7769659a123c26004349b9"
+}

@@ -101,7 +101,7 @@ public sealed class PlayerAvatarUI : MonoBehaviour
     {
         PrepareMenuBadge();Build();game=progress.grid.Session;
         var button=progress.ui.mainMenuPanel.Find("PlayerAvatarButton").GetComponent<Button>();
-        button.onClick.RemoveListener(Open);button.onClick.AddListener(Open);
+        if (!SceneUILayout.OwnsMainMenu(button.transform)) {button.onClick.RemoveListener(Open);button.onClick.AddListener(Open);}
         game.StateChanged+=OnState;EconomyStore.InventoryChanged+=InventoryChanged;RefreshPortraits();
     }
     public void PrepareSceneView()
@@ -138,6 +138,7 @@ public sealed class PlayerAvatarUI : MonoBehaviour
     public void PrepareMenuBadge()
     {
         PrepareSceneView();
+        if (SceneUILayout.OwnsMainMenu(progress.ui.mainMenuPanel)) return;
         var menu=progress.ui.mainMenuPanel;
         var root=(RectTransform)menu.Find("PlayerAvatarButton");
         GameplayHudStyle.Place(root, 58, 43, 166, 166);

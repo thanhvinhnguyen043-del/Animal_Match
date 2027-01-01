@@ -108,7 +108,7 @@ public class ShopUI : MonoBehaviour
         panel.SetActive(false);
         if(mainMenuPanel)
         {
-            mainMenuPanel.anchoredPosition=Vector2.zero;
+            if (!SceneUILayout.OwnsMainMenu(mainMenuPanel)) mainMenuPanel.anchoredPosition=Vector2.zero;
             mainMenuPanel.gameObject.SetActive(true);
         }
         if(GridManager.Instance && GridManager.Instance.Session) GridManager.Instance.Session.CloseShop();

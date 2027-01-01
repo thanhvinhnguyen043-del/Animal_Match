@@ -82,8 +82,8 @@ public sealed partial class ActivityUI : MonoBehaviour
         BuildShell();
         BindShell();
         panel.SetActive(false);
-        daily.menuButton.onClick=new Button.ButtonClickedEvent();daily.menuButton.onClick.AddListener(Open);
-        var caption=daily.menuButton.transform.Find("Caption");if(caption) caption.GetComponent<TextMeshProUGUI>().text="ACTIVITIES";
+        if (!SceneUILayout.OwnsMainMenu(daily.menuButton.transform)) {daily.menuButton.onClick=new Button.ButtonClickedEvent();daily.menuButton.onClick.AddListener(Open);}
+        var caption=daily.menuButton.transform.Find("Caption");if(caption && !SceneUILayout.OwnsMainMenu(caption)) caption.GetComponent<TextMeshProUGUI>().text="ACTIVITIES";
         game.StateChanged+=OnState;EconomyStore.InventoryChanged+=InventoryChanged;
         var inventory=EconomyStore.Inventory;UpdateBadge(inventory);
     }

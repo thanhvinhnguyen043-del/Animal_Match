@@ -28,7 +28,7 @@ public class PngTextView : MonoBehaviour
     void LateUpdate() { Refresh(); }
     public void Refresh()
     {
-        if(!source) return;
+        if(!source || SceneUILayout.OwnsMainMenu(transform)) return;
         if(alternateArtwork)
         {
             alternateArtwork.SetActive(!GameTypography.UseText);

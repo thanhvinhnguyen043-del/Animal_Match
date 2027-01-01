@@ -1,0 +1,62 @@
+ANIMAL MATCH — LEVEL LAB
+
+CÁCH MỞ
+Mở Animal_Match_Level_Lab.html bằng Brave, Chrome hoặc Edge.
+Chỉ cần file HTML này để chạy; ảnh, 50 màn và công thức đều đã nằm trong file.
+Không cần mở Unity, cài thêm phần mềm hoặc có mạng.
+
+1. CHỌN NGUỒN THAM SỐ
+Trong “Tham số”, chọn:
+• Unity hiện tại: timer và điều kiện huy hiệu từ LevelDatabase.asset của project.
+• Bản thiết kế Excel: timer và điều kiện từ Game thực hiện.xlsx.
+Khi đối chiếu với bài báo cáo/Excel hoàn thiện, hãy chọn “Bản thiết kế Excel”.
+Hai bản có cùng 50 bố cục trong dữ liệu nhúng nhưng 46 timer khác nhau.
+Đổi nguồn trong tool không cập nhật project hay file Excel.
+
+2. PHÂN TÍCH MỘT MÀN
+Chọn màn ở danh sách bên trái. Có thể tìm theo số hoặc lọc nước, đất, trọng lực.
+Tool đếm số thú, số loại, mọi cặp đầu hợp lệ, góc nối trung bình và Shift.
+Các bảng phía dưới trình bày đóng góp S1–S7, Tref, D1, D2 và D3.
+Một thú có thể thuộc nhiều cặp hợp lệ; “cặp đầu” không phải số cặp có thể ăn đồng thời.
+
+3. THỬ MỘT NƯỚC ĐI
+Trong “Thử nối”, bấm hai thú hoặc chọn một cặp trong danh sách.
+Bấm “Mô phỏng cặp”, rồi dùng “Bước sau”, “Bước trước” hoặc thanh trượt.
+Tool tách các bước nối/mở cản, trọng lực và tự nối.
+“Đi tiếp từ đây” giữ trạng thái đang xem để bạn thử nước tiếp theo.
+“Đặt lại” quay về bố cục thiết kế đang chỉnh.
+Mô phỏng không chạy đồng hồ, combo theo tốc độ bấm, thưởng thời gian hoặc booster.
+Điểm thiết kế vẫn tính ở đầu màn, không giảm theo số thú bạn đã ăn thử.
+
+4. THỬ CHỈNH THIẾT KẾ
+Đổi timer, tỉ lệ dư để bạc, trọng lực, nhiệm vụ vàng, hạn lượt hoặc combo.
+“Dùng timer đề xuất” áp dụng timer từ vai trò màn và Tref.
+“Sửa bố cục”: chọn thú, chọn loại ô rồi bấm ô cần tô.
+Xem bảng “Trước và sau chỉnh”, cảnh báo và Diff Curve.
+“Hoàn tác” lùi từng lần sửa; “Về gốc” khôi phục màn theo nguồn đang chọn.
+“Xem gốc” chỉ xem bản trước sửa. Tắt nút này để tiếp tục thao tác.
+
+5. DIFF CURVE
+D1: thử thách qua màn / huy hiệu đồng.
+D2: thử thách đạt bạc.
+D3: thử thách đạt vàng.
+Đường liền là bản đang chỉnh; đường đứt là bản gốc theo nguồn đang chọn.
+Ban đầu hai bản trùng nhau nên đường đứt có thể bị che bởi đường liền.
+Bấm điểm hoặc dòng trong bảng để mở màn tương ứng.
+Trục đứng tự mở rộng nếu điểm vượt 100; đây không phải phần trăm thua.
+
+6. LƯU VÀ MANG ĐI DEMO
+“Lưu bản thiết kế” xuất JSON chứa toàn bộ màn theo nguồn đang chọn và các sửa đổi.
+“Nhập JSON / .asset” nạp JSON đã xuất hoặc bản sao LevelDatabase.asset.
+“Xuất CSV” xuất số liệu đang phân tích để đưa vào bảng tính.
+Các sửa đổi cũng được lưu tạm trong trình duyệt nếu trình duyệt cho phép.
+Muốn chuyển sang máy khác hoặc đổi tên/di chuyển HTML, hãy xuất JSON để giữ bản sửa.
+Nạp một bộ dữ liệu khác sẽ thay workspace đang mở; hãy lưu JSON trước nếu cần giữ.
+Tool không ghi đè LevelDatabase.asset và không nhập trực tiếp file XLSX.
+
+GIỚI HẠN CỦA KẾT QUẢ
+Công thức được chuyển từ sheet “Mô hình độ khó” của Game thực hiện.xlsx.
+Các giá trị L, góc, Shift, B, Tref và D1–D3 đã được đối chiếu trên cả 50 màn.
+Kiểm tra chẵn lẻ, cặp hợp lệ và mô phỏng một nước đi không chứng minh toàn bàn có lời giải.
+Cảnh báo đất chưa mở được ngay không đồng nghĩa đất đó chắc chắn kẹt vĩnh viễn.
+Tool hỗ trợ phân tích, điều chỉnh và trình bày thiết kế; không tự kết luận xác suất thắng.

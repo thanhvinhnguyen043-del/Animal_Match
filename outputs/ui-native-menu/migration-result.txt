@@ -1,0 +1,1 @@
+PASS: scene saved and reopened; native Canvas Scaler/anchors; 10 persistent menu button actions; 16:9, 4:3 and 21:9 geometry and captures.

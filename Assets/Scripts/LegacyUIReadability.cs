@@ -8,7 +8,7 @@ public sealed class LegacyUIReadability : MonoBehaviour
     GameManager game;Coroutine pending;
     static readonly string[] UpdatedRoots={"ActivityHub","OnlineLeaderboard","WaterTutorial","MedalGoalsPopup","StartupLoading","PlayLoading"};
     public static bool IsLegacy(Transform t)
-    {if(ReviewedCafeWidgets.Owns(t))return false;for(var p=t;p;p=p.parent){foreach(var n in UpdatedRoots)if(p.name==n)return false;if(p.name=="PngCharacters"||p.name=="WordPng"||p.name=="DynamicText")return false;}return true;}
+    {if(SceneUILayout.OwnsMainMenu(t)||ReviewedCafeWidgets.Owns(t))return false;for(var p=t;p;p=p.parent){foreach(var n in UpdatedRoots)if(p.name==n)return false;if(p.name=="PngCharacters"||p.name=="WordPng"||p.name=="DynamicText")return false;}return true;}
     public static float Size(float original)=>original<20?original+2:original<27?original+1.25f:original;
     public static void Apply(Transform root)
     {

@@ -1,0 +1,13 @@
+{
+  "initialRender": true,
+  "sourceSwitch": true,
+  "timerAndUndo": true,
+  "invalidInput": true,
+  "simulationSteps": true,
+  "designScoresStayFixed": true,
+  "paintAndParity": true,
+  "curve50Levels": true,
+  "jsonRoundTrip": true,
+  "invalidImport": true,
+  "unityAssetImport": true
+}

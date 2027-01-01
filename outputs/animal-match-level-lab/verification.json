@@ -1,0 +1,10 @@
+{
+  "levels": 50,
+  "referenceComparisons": 400,
+  "maxReferenceError": 4.813227860722691e-8,
+  "pathComparisons": 9516,
+  "openingSimulations": 247,
+  "fixtures": 6,
+  "assetImport": "50 layouts identical",
+  "unityAssetUnchanged": true
+}

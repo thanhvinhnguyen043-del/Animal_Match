@@ -27,13 +27,14 @@ public sealed class ApprovedCafeUI : MonoBehaviour
     {
         var sprite=U.Sprite("Panel__Header");if(!sprite)return;
         foreach(var image in root.GetComponentsInChildren<Image>(true))
-            if(image.name=="Panel__Header"){
+            if(image.name=="Panel__Header" && !SceneUILayout.OwnsMainMenu(image.transform)){
                 image.sprite=sprite;image.type=Image.Type.Simple;
                 image.preserveAspect=true;image.useSpriteMesh=false;
             }
     }
     public static void Menu(ProgressUI p)
     {
+        if (!p || SceneUILayout.OwnsMainMenu(p.ui.mainMenuPanel)) return;
         var r=p.ui.mainMenuPanel;U.Currency(r,1520/1.2f,48/1.2f);U.Hide(r,"Icon__Coin","Plate__Status","Text__275");
         string[] names={"AchievementMenuButton","RoomRewardMenuButton","LeaderboardButton","OpenStudio","Icon__Settings"};string[] captions={"ACHIEVEMENTS","ROOM REWARDS","LEADERBOARD","INVENTORY","SETTINGS"};
         for(int i=0;i<names.Length;i++){var t=r.Find(names[i]) as RectTransform;if(!t)continue;var l=t.Find("Label");if(l)l.gameObject.SetActive(false);float w=t.rect.width/1.2f,h=t.rect.height/1.2f;U.Label(t,"ApprovedFeatureCaption",captions[i],-35,h-3,w+70,32,19,true);}
@@ -51,7 +52,7 @@ public sealed class ApprovedCafeUI : MonoBehaviour
     }
     public static void AlignMenuMedals(ProgressUI p)
     {
-        if (!p || !p.ui || !p.menuStars || !p.ui.mainMenuPanel) return;
+        if (!p || !p.ui || !p.menuStars || !p.ui.mainMenuPanel || SceneUILayout.OwnsMainMenu(p.ui.mainMenuPanel)) return;
         var achievement = p.ui.mainMenuPanel.Find("AchievementMenuButton");
         var caption = achievement ? achievement.Find("ApprovedFeatureCaption") as RectTransform : null;
         if (!caption) return;
